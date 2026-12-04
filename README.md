@@ -1,0 +1,23 @@
+# 악보 작업실
+
+여러 악기로 곡을 만들고, 영상·음원·악보를 편집 가능한 악보로 옮기는 무료 웹 앱입니다.
+수익 없이 공부와 취미로 만드는 프로젝트입니다.
+
+사이트: https://lightnightkr.github.io/music/
+
+## 사용한 모델의 저작권 표시와 라이선스
+
+| 쓰는 곳 | 모델 · 파일 | 저작권 표시 | 라이선스 |
+|---|---|---|---|
+| 가져오기 탭의 "원곡 소리도 갈래별로 가져오기" (원곡을 드럼·베이스·나머지·보컬로 가르기) | SCNet · `sep/scnet.0.json`, `sep/scnet.1.json` | Copyright (c) 2024 starrytong | MIT |
+
+- 원저자 저장소: https://github.com/starrytong/SCNet
+- 가중치와 변환본(ONNX 포함)의 재배포 허용에 대한 원저자 확인: https://github.com/starrytong/SCNet/issues/35
+- 체크포인트 배포: Music-Source-Separation-Training, Copyright (c) 2024 Roman Solovyev (ZFTurbo), MIT
+- ONNX 변환본: https://huggingface.co/audiojs/scnet (둘로 나눠 base64로 담았을 뿐 내용은 그대로)
+- 학습 데이터: MUSDB18-HQ (데이터셋 자체는 이 저장소에 들어 있지 않습니다)
+
+MIT 라이선스 전문과 출처는 [LICENSE-SCNet.txt](LICENSE-SCNet.txt)에 있습니다.
+
+그 밖에 쓰인 라이브러리·모델·악기 소리의 저작권 표시와 라이선스 전문은
+[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)에 있습니다.

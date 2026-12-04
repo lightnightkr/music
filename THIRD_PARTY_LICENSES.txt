@@ -1289,7 +1289,38 @@ SOFTWARE.
 
 --------------------------------------------------
 
-## Hybrid Transformer Demucs (optional four-way separator: drums / bass / other / vocals)
+## SCNet (four-way separator: drums / bass / other / vocals), shipped as sep/scnet.0.json and sep/scnet.1.json
+Model and pretrained weights: Copyright (c) 2024 starrytong, MIT License (https://github.com/starrytong/SCNet;
+weights and converted versions redistributable with attribution: https://github.com/starrytong/SCNet/issues/35).
+Checkpoint scnet_checkpoint_musdb18.ckpt as distributed by Music-Source-Separation-Training,
+Copyright (c) 2024 Roman Solovyev (ZFTurbo), MIT License (https://github.com/ZFTurbo/Music-Source-Separation-Training).
+ONNX conversion scnet.int8.onnx from https://huggingface.co/audiojs/scnet (audiojs, MIT License), split in two and
+base64-encoded, otherwise unmodified.
+Pre- and post-processing in this app written after @audio/neural-separate, Copyright 2026 Dmitry Iv. and audiojs
+contributors, MIT License. Trained on MUSDB18-HQ; the data set is not part of this app.
+The complete notice with the full MIT License text is in LICENSE-SCNet.txt next to this file. The MIT License text:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------
+
+## Hybrid Transformer Demucs (optional alternative to SCNet, only from a file the user supplies)
 The app can run the "htdemucs" model (Meta Platforms, Inc.) when the user supplies its weights file
 (htdemucs.onnx, e.g. from the npm package "demucs" 1.0.0, github.com/bakkot/demucs-js).
 THE WEIGHTS ARE NOT PART OF THIS APP AND ARE NOT DISTRIBUTED WITH IT. According to the notice of that
