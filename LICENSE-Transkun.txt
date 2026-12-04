@@ -1,0 +1,55 @@
+Transkun: piano transcription model and pretrained weights used by this app
+===========================================================================
+
+This app ships the files  sep/transkun.0.json ... sep/transkun.4.json ,  sep/transkun-heads.0.json  and
+sep/transkun-buf.json : together a converted copy of the pretrained weights and front-end constants of
+
+    Transkun
+    Yujia Yan, Frank Cwitkowitz, Zhiyao Duan:
+    "Skipping the Frame-Level: Event-Based Piano Transcription with Neural Semi-CRFs" (NeurIPS 2021)
+    and its later transformer version (package transkun 2.0.1, checkpoint pretrained/2.0.pt)
+    https://github.com/Yujia-Yan/Skipping-The-Frame-Level
+
+Where it is used
+    The "피아노 독주곡은 피아노 전용 모델로 받아 적기" option of the 가져오기 (import) tab: when a recording is
+    a piano by itself, its notes (beginnings, lengths, strengths) are taken down by this model.
+    Nothing else in the app uses it.
+
+Where the files come from
+  * Model, architecture and weights: Copyright (c) 2021 Yujia Yan, MIT License (full text below).
+  * ONNX export  transkun.onnx  and  transkun-heads.onnx  with the front-end constants  windows.f32 ,
+    freq2mels.f32  and  symbols.i32 : from https://huggingface.co/TuesdayCrowd/transkun-onnx
+    (an independent export, MIT License, not affiliated with or endorsed by the authors).
+    Shipped base64-encoded and split into pieces, otherwise unmodified. SHA-256 of the files put together again:
+      transkun.onnx        6d6960ecbce5c3d51051ebc1ebdeec4d3018ea6cfd360fb1ae96359aa7a075a3
+      transkun-heads.onnx  f609f53fbb4df0a2165f941aff1d5a1c1063ba40aaa699365448dca5d9f3544d
+    The mel filterbank is stored as the non-zero run of each band (same values); the track map
+    [-64, -67, 21..108] is written out in the code.
+  * The code in this app around the model (mel front end, the semi-CRF's backward Viterbi decode, the
+    stitching of 16 s segments, the velocity and onset/offset heads) was written after that export's decode
+    spec and its reference decoder in https://github.com/TuesdayCrowd/audio-claudio (released into the public
+    domain, UNLICENSE), which in turn port Transkun's own transcribe / viterbiBackward (above).
+  * Training data of the weights: MAESTRO (https://magenta.tensorflow.org/datasets/maestro).
+    The data set is not part of this app.
+
+MIT License
+
+Copyright (c) 2021 Yujia Yan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

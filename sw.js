@@ -1,6 +1,6 @@
 /* 악보 작업실 offline cache: page network-first, libraries/sounds cache-first.
    Every answer also carries the cross-origin isolation headers, which lets the separation model use several processor cores. */
-const V='akbo-5cc20fc0ae',CORE=["./", "index.html", "manifest.webmanifest", "lib/abcjs-basic-min.js", "lib/Tone.js", "icons/icon-192.png"];
+const V='akbo-25cdf4dd72',CORE=["./", "index.html", "manifest.webmanifest", "lib/abcjs-basic-min.js", "lib/Tone.js", "icons/icon-192.png"];
 const iso=res=>{if(!res||res.status===0||res.type==='opaque')return res;const h=new Headers(res.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','credentialless');h.set('Cross-Origin-Resource-Policy','cross-origin');return new Response(res.status===204||res.status===304?null:res.body,{status:res.status,statusText:res.statusText,headers:h});};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('akbo-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

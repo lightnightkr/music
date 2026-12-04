@@ -9,7 +9,8 @@
 
 | 쓰는 곳 | 모델 · 파일 | 저작권 표시 | 라이선스 |
 |---|---|---|---|
-| 가져오기 탭의 "원곡 소리도 갈래별로 가져오기" (원곡을 드럼·베이스·나머지·보컬로 가르기) | SCNet · `sep/scnet.0.json`, `sep/scnet.1.json` | Copyright (c) 2024 starrytong | MIT |
+| 가져오기 탭에서 소리를 넷으로 가르기 (드럼·베이스·나머지·보컬; 받아 적기와 "원곡 소리도 갈래별로 가져오기") | SCNet · `sep/scnet.0.json`, `sep/scnet.1.json` | Copyright (c) 2024 starrytong | MIT |
+| 가져오기 탭의 "피아노 독주곡은 피아노 전용 모델로 받아 적기" | Transkun · `sep/transkun.*.json`, `sep/transkun-heads.0.json`, `sep/transkun-buf.json` | Copyright (c) 2021 Yujia Yan | MIT |
 
 - 원저자 저장소: https://github.com/starrytong/SCNet
 - 가중치와 변환본(ONNX 포함)의 재배포 허용에 대한 원저자 확인: https://github.com/starrytong/SCNet/issues/35
@@ -17,7 +18,11 @@
 - ONNX 변환본: https://huggingface.co/audiojs/scnet (둘로 나눠 base64로 담았을 뿐 내용은 그대로)
 - 학습 데이터: MUSDB18-HQ (데이터셋 자체는 이 저장소에 들어 있지 않습니다)
 
-MIT 라이선스 전문과 출처는 [LICENSE-SCNet.txt](LICENSE-SCNet.txt)에 있습니다.
+- Transkun 원저자 저장소: https://github.com/Yujia-Yan/Skipping-The-Frame-Level (Yujia Yan, Frank Cwitkowitz, Zhiyao Duan)
+- Transkun ONNX 변환본과 해설서: https://huggingface.co/TuesdayCrowd/transkun-onnx · 기준 디코더: https://github.com/TuesdayCrowd/audio-claudio (퍼블릭 도메인)
+- Transkun 학습 데이터: MAESTRO (데이터셋 자체는 이 저장소에 들어 있지 않습니다)
+
+MIT 라이선스 전문과 출처는 [LICENSE-SCNet.txt](LICENSE-SCNet.txt), [LICENSE-Transkun.txt](LICENSE-Transkun.txt)에 있습니다.
 
 ## 사용한 악기 소리
 

@@ -385,6 +385,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <label class="check wide"><input type="checkbox" id="impSep" checked> 소리를 갈라서 받아 적기 · 노래·드럼·베이스를 따로 들어서 훨씬 정확해지고 시간이 더 걸립니다.</label>
         <div class="fields"><label class="f wide"><span>가르는 방식</span><select id="impSepQ"><option value="four">넷으로 가르기 · 가장 정확 (기본)</option><option value="fast">노래만 빠르게 · 수십 초</option><option value="hq">노래만 고품질 · 곡 길이만큼</option></select></label></div>
         <p class="note">‘넷으로 가르기’는 노래·드럼·베이스·나머지를 따로 받아 적어 가장 정확합니다. 컴퓨터에 따라 곡 길이의 1~6배 시간이 걸리고 메모리를 2GB쯤 쓰며, 처음 한 번 모델 17MB를 받습니다. 클래식·관현악 곡이나 한 가지 악기뿐인 곡(피아노 독주 등)은 자동으로 건너뛰고 노래만 빠르게 가릅니다.</p>
+        <label class="check wide"><input type="checkbox" id="impPiano" checked> 피아노 독주곡은 피아노 전용 모델로 받아 적기 · 음표가 훨씬 정확해지고, 컴퓨터에 따라 곡 길이의 1~4배 시간이 더 걸립니다. 처음 한 번 모델 76MB를 받고 메모리를 2.5GB쯤 씁니다.</label>
         <label class="check wide"><input type="checkbox" id="impStems" disabled> 원곡 소리도 갈래별로 가져오기 (드럼 · 베이스 · 나머지 · 보컬) · 파트마다 받아 적은 악기로 낼지 원곡 소리로 낼지 고를 수 있습니다. 컴퓨터에 따라 곡 길이의 2~5배 시간이 더 걸리고, ‘가르는 정확도’를 낮추면 그 절반 이하입니다.</label>
         <p class="note" id="impStemsNote"></p>
         <div class="fields"><label class="f" id="impStemsUseF" hidden><span>가르는 모델</span><select id="impStemsUse"><option value="scn">SCNet (내장)</option><option value="htd">htdemucs (넣어 둔 파일)</option></select></label><label class="f wide" id="impStemsQF"><span>가르는 정확도</span><select id="impStemsQ"><option value="0.25">가장 정확 · 구간을 네 번 겹쳐 듣기 (기본)</option><option value="0.5">빠르게 · 시간 절반, 차이 0.2dB 안팎</option><option value="0.9">가장 빠르게 · 시간 4분의 1, 차이 0.3dB 안팎</option></select></label></div>
@@ -502,12 +503,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>악기 인식: EfficientAT MobileNetV3 mn10_as 모델, Florian Schmid 외 (MIT) · AudioSet 분류 체계, Google (CC BY 4.0)</li>
       <li>노래·반주 분리(고품질): UVR MDX-Net 모델 UVR_MDXNET_1_9703, Ultimate Vocal Remover의 Anjok07·aufr33 (MIT) · ONNX 배포 sherpa-onnx</li>
       <li>원곡 소리를 드럼·베이스·나머지·보컬로 가르기: SCNet 모델과 가중치, Copyright (c) 2024 starrytong (MIT) · 체크포인트 배포 Music-Source-Separation-Training, Roman Solovyev (MIT) · ONNX 변환본 audiojs/scnet · 학습 데이터 MUSDB18-HQ</li>
+      <li>피아노 독주 받아 적기: Transkun 모델과 가중치, Copyright (c) 2021 Yujia Yan (MIT) · Yujia Yan·Frank Cwitkowitz·Zhiyao Duan · ONNX 변환본 TuesdayCrowd/transkun-onnx · 앞단·디코더는 그 해설서와 audio-claudio(퍼블릭 도메인)를 따라 작성 · 학습 데이터 MAESTRO</li>
       <li>노래·반주 분리(빠름): Spleeter 2stems 모델, Deezer (MIT) · ONNX 변환 sherpa-onnx · 실행 엔진 ONNX Runtime Web, Microsoft (MIT)</li>
       <li>악기 소리: FluidR3_GM 사운드폰트 (Frank Wen, MIT) · 가락 악기 MP3 변환 Benjamin Gleitzman (CC BY 3.0) · 드럼 세트 5종은 같은 사운드폰트의 타악기 소리에서 뽑음</li>
       <li>현악기의 짧은 음(스피카토)과 바이올린 합주 소리: VSCO 2 Community Edition, Versilian Studios · 녹음 Sam Gossner·Simon Dalzell (CC0 1.0)</li>
       <li>글꼴: IBM Plex Sans KR (SIL Open Font License 1.1)</li>
     </ul>
-    <p><a href="THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">라이선스 전문 보기</a> · <a href="LICENSE-SCNet.txt" target="_blank" rel="noopener">SCNet 모델의 저작권 표시와 MIT 라이선스 전문</a></p>
+    <p><a href="THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">라이선스 전문 보기</a> · <a href="LICENSE-SCNet.txt" target="_blank" rel="noopener">SCNet 모델의 저작권 표시와 MIT 라이선스 전문</a> · <a href="LICENSE-Transkun.txt" target="_blank" rel="noopener">Transkun 모델의 저작권 표시와 MIT 라이선스 전문</a></p>
   </details>
 </div></footer>
 <span id="probe" hidden></span>
@@ -2306,7 +2308,7 @@ function pickInst(sc,poly,reg,sung){reg=reg||{};const g=tagGroups(sc);
 
 /* ---------- import: audio / video ---------- */
 const IMP={raw:null,vraw:null,stop:false,seg:null,segBuf:null,startSec:0,F:null,O:null,D:null,env:null,bt0:null,pseg:null,tsec:null,rate:1,cents:0,swing0:0,bass:null,tags:null,o:{bpm:120,ts:'4/4',key:'0,major',grid:'3',thr:.42,down:0,nudge:0,level:0,fixed:false,swing:0,split:'smart',mel:'vocal',acc:'piano',bass:'ebass',one:'piano',drums:false,mlo:48,melMode:'top',dyn:true}};
-const longNotes=()=>IMP.raw.filter(n=>n.durationSeconds>=.12);
+const longNotes=()=>IMP.tk?IMP.raw:IMP.raw.filter(n=>n.durationSeconds>=.12);/* the note model's shortest notes are mostly stray; the piano model's are staccato notes */
 let MODELP=null,MEDIA=null,PREV=null;
 function cleanNotes(raw,thr){const ns=raw.filter(n=>n.amplitude>=thr).map(n=>({p:n.pitchMidi,s:n.startTimeSeconds,d:n.durationSeconds,a:n.amplitude,l:n.loud})).sort((a,b)=>a.s-b.s);
  const keep=[];for(let i=0;i<ns.length;i++){const n=ns[i];let drop=false;for(let j=i-1;j>=0&&ns[i].s-ns[j].s<.08&&!drop;j--)drop=[12,19,24,28,31].includes(n.p-ns[j].p)&&ns[j].a>n.a+.08;for(let j=i+1;j<ns.length&&ns[j].s-n.s<.08&&!drop;j++)drop=[12,19,24,28,31].includes(n.p-ns[j].p)&&ns[j].a>n.a+.08;if(!drop)keep.push(n);}
@@ -2552,7 +2554,7 @@ const SEP={p:null,N:2048,H:512,F:1024,T:512};
 let ORTP=null;
 function ortReady(){return ORTP||(ORTP=(async()=>{await loadLib('ort');const O=window.ort;O.env.wasm.wasmPaths=new URL('lib/',document.baseURI).href;O.env.wasm.numThreads=self.crossOriginIsolated?clamp(navigator.hardwareConcurrency||2,1,8):1;return O;})().catch(e=>{ORTP=null;throw e;}));}
 /* a model shipped as base64 pieces sep/<name>.<i>.json */
-async function sepSession(O,name,parts){const us=[];let n=0;for(let i=0;i<parts;i++){const res=await fetch(`sep/${name}.${i}.json`);if(!res.ok)throw new Error('sep model');const j=await res.json(),bin=atob(j.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);us.push(u);n+=u.length;}
+async function sepSession(O,name,parts,prog){const us=[];let n=0;for(let i=0;i<parts;i++){const res=await fetch(`sep/${name}.${i}.json`);if(!res.ok)throw new Error('sep model');const j=await res.json(),bin=atob(j.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);us.push(u);n+=u.length;prog&&prog((i+1)/parts);}
  const all=new Uint8Array(n);let o=0;us.forEach(u=>{all.set(u,o);o+=u.length;});return O.InferenceSession.create(all,{executionProviders:['wasm'],graphOptimizationLevel:'all'});}
 function sepLoad(){return SEP.p||(SEP.p=(async()=>{const O=await ortReady();return{O,v:await sepSession(O,'vocals',2),a:await sepSession(O,'accompaniment',2)};})().catch(e=>{SEP.p=null;throw e;}));}
 function makeFFT(N){const bits=Math.round(Math.log2(N)),rev=new Uint32Array(N),cs=new Float32Array(N/2),sn=new Float32Array(N/2);for(let i=0;i<N;i++){let r=0;for(let b=0;b<bits;b++)if(i&(1<<b))r|=1<<(bits-1-b);rev[i]=r;}for(let i=0;i<N/2;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=Math.sin(2*Math.PI*i/N);}
@@ -2645,6 +2647,48 @@ async function separateScn(ch,prog,stop){const{L,N,HOP,T,F,SRC}=SCN,M0=await scn
   for(let i=0;i<ln;i++){const j=a+i-off;if(j>=0&&j<n)ws[j]+=w[i];}
   prog&&prog((k+1)/starts.length);await new Promise(r=>setTimeout(r,0));}
  const o={};SRC.forEach((nm,s)=>{for(let c=0;c<2;c++){const d=out[s][c];for(let i=0;i<n;i++)d[i]=ws[i]>0?d[i]/ws[i]*std:0;}o[nm]=out[s];});return o;}
+/* ---------- import: a piano by itself (Transkun) ----------
+   Transkun (Yujia Yan, Frank Cwitkowitz, Zhiyao Duan: "Skipping the Frame-Level: Event-Based Piano Transcription with Neural Semi-CRFs", NeurIPS 2021; model and weights Copyright (c) 2021 Yujia Yan, MIT)
+   from its transformer-only ONNX export (TuesdayCrowd/transkun-onnx). The export leaves the mel front end and the decoding outside the graph; both follow its decode spec and reference decoder
+   (TuesdayCrowd/audio-claudio): frames of 4096 every 1024 through six windows, power spectrum, 229 mel bands, log-normalized; the score matrix S[e,b,k] (a note on track k from frame b to frame e)
+   decoded by the semi-CRF's backward Viterbi; segments of 16 s every 8 s stitched with the forced start positions; velocity and sub-frame onset/offset from the heads.
+   Tracks: 0 sustain pedal, 1 soft pedal, 2..89 = MIDI 21..108. Checked against the reference fixtures (features to 7e-6, decoded intervals identical). */
+const TKN={p:null,FS:44100,WIN:4096,HOP:1024,NM:229,NW:6,EPS:1e-5,SEG:16,STEP:8,K:90,CTX:256};
+function tkLoad(prog){return TKN.p||(TKN.p=(async()=>{const O=await ortReady(),r=await fetch('sep/transkun-buf.json');if(!r.ok)throw new Error('nomodel');const j=await r.json(),f32=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Float32Array(u.buffer);};
+  const win=f32(j.windows),mv=f32(j.mel.v),m0=Int32Array.from(j.mel.a),ml=Int32Array.from(j.mel.n),main=await sepSession(O,'transkun',j.parts,prog),heads=await sepSession(O,'transkun-heads',1);return{O,main,heads,win,mv,m0,ml,fft:makeFFT(TKN.WIN)};})().catch(e=>{TKN.p=null;throw e;}));}
+/* one segment -> features [frames, 229, 6]: level-normalized over all its frames, then per frame and window the mel power, log-normalized */
+function tkMel(M,seg){const{WIN,HOP,NM,NW,EPS}=TKN,n=seg.length,nF=Math.ceil(n/HOP)+1,H2=WIN/2,pad=new Float32Array(H2+n+((nF-1)*HOP+H2-n));pad.set(seg,H2);
+ let sum=0;for(let f=0;f<nF;f++){const b=f*HOP;for(let j=0;j<WIN;j++)sum+=pad[b+j];}const cnt=nF*WIN,mean=sum/cnt;let sq=0;for(let f=0;f<nF;f++){const b=f*HOP;for(let j=0;j<WIN;j++){const d=pad[b+j]-mean;sq+=d*d;}}const inv=1/(Math.sqrt(sq/(cnt-1))+1e-8);
+ const re=new Float32Array(WIN),im=new Float32Array(WIN),pw=new Float64Array(H2+1),out=new Float32Array(nF*NM*NW),le=Math.log(EPS);
+ for(let f=0;f<nF;f++){const b=f*HOP;for(let w=0;w<NW;w++){const wo=w*WIN;for(let j=0;j<WIN;j++){re[j]=(pad[b+j]-mean)*inv*M.win[wo+j];im[j]=0;}M.fft(re,im,false);for(let k=0;k<=H2;k++)pw[k]=(re[k]*re[k]+im[k]*im[k])/WIN;
+   let q=0;for(let m=0;m<NM;m++){let acc=0;const a=M.m0[m],c=M.ml[m];for(let k=0;k<c;k++)acc+=pw[a+k]*M.mv[q+k];q+=c;out[(f*NM+m)*NW+w]=(Math.log(acc+EPS)-le)/(-le);}}}
+ return{f:out,nF};}
+/* the semi-CRF's backward Viterbi: per track the closed intervals [begin, end] in time order; "no note" scores 0 */
+function tkViterbi(S,T,K,forced){const q=new Float32Array(T*K),ptr=new Int32Array(Math.max(0,(T-1)*K)),best=new Float32Array(K),sel=new Int32Array(K);
+ for(let k=0;k<K;k++){const d=S[((T-1)*T+T-1)*K+k];q[(T-1)*K+k]=d>0?d:0;}
+ for(let i=1;i<T;i++){const b=T-i-1;for(let k=0;k<K;k++){best[k]=q[(T-i)*K+k];sel[k]=0;}
+  for(let en=T-i;en<T;en++){const qo=en*K,so=(en*T+b)*K,s=en-(T-i)+1;for(let k=0;k<K;k++){const c=Math.fround(q[qo+k]+S[so+k]);if(c>best[k]){best[k]=c;sel[k]=s;}}}
+  const po=(i-1)*K,dq=b*K,so=(b*T+b)*K;for(let k=0;k<K;k++){ptr[po+k]=sel[k]-1;const d=S[so+k];q[dq+k]=best[k]+(d>0?d:0);}}
+ const res=[];for(let k=0;k<K;k++){let j=forced?forced[k]:0;const iv=[];while(j<T-1){const cur=ptr[(T-j-2)*K+k];if(S[(j*T+j)*K+k]>0)iv.push([j,j]);if(cur<0)j++;else{const en=cur+j+1;iv.push([j,en]);j=en;}}if(S[((T-1)*T+T-1)*K+k]>0)iv.push([T-1,T-1]);res.push(iv);}
+ return res;}
+/* mono audio at 44.1 kHz -> [{p, s, e, v}] in seconds (p -64: sustain pedal, -67: soft pedal) */
+async function tkTranscribe(x,prog,stop){const M=await tkLoad(),{FS,HOP,SEG,STEP,K,CTX,NM,NW}=TKN,padS=SEG-STEP,padN=Math.ceil(padS*FS),start0=Math.floor(padS*FS/HOP),stepN=Math.ceil(STEP*FS/HOP)*HOP,stepF=stepN/HOP,segN=Math.ceil(SEG*FS),lastF=Math.round(segN/HOP),fd=HOP/FS,n=padN+x.length+padN;
+ const sym=k=>k===0?-64:k===1?-67:k+19,by=new Map(),sp=new Int32Array(K).fill(start0),seg=new Float32Array(segN),cmp=(u,v)=>u.s-v.s||u.e-v.e||u.p-v.p,total=Math.ceil(n/stepN);let done=0;
+ /* the mean of a continuous Bernoulli, recentred: where inside its frame a note begins or ends */
+ const ofv=l=>{const p=1/(1+Math.exp(-l));let m;if(p<.499||p>.501)m=p/(2*p-1)+1/(Math.log(1-p)-Math.log(p));else{const d=p-.5;m=.5+(1/3+16/45*d*d)*d;}return clamp((m-.5)/.99,-.5,.5);};
+ for(let i=0;i<n;i+=stepN){if(stop&&stop())throw new Error('stopped');seg.fill(0);const a=i-padN;for(let j=Math.max(0,-a);j<segN&&a+j<x.length;j++)seg[j]=x[a+j];
+  const begin=i/FS-padS,ml=tkMel(M,seg);await new Promise(r=>setTimeout(r,0));const res=await M.main.run({featuresBatch:new M.O.Tensor('float32',ml.f,[1,ml.nF,NM,NW])}),S=res.S.data,T=res.S.dims[0],ctx=res.ctx.data,iv=tkViterbi(S,T,K,sp);
+  let N=0;iv.forEach(v=>{N+=v.length;});const cur=[];let vl=null,of=null;
+  if(N){const attr=new Float32Array(N*3*CTX);let r=0;for(let k=0;k<K;k++)for(const[b,en]of iv[k]){const A=(k*T+b)*CTX,B=(k*T+en)*CTX,o=r*3*CTX;for(let d=0;d<CTX;d++){const u=ctx[A+d],v=ctx[B+d];attr[o+d]=u;attr[o+CTX+d]=v;attr[o+2*CTX+d]=u*v;}r++;}
+   const h=await M.heads.run({attr:new M.O.Tensor('float32',attr,[N,3*CTX])});vl=h.velLogits.data;of=h.ofRaw.data;}
+  let c=0;for(let k=0;k<K;k++){let lastEnd=0,lastClosed=0;for(const[b,en]of iv[k]){let bv=0,bm=vl[c*128];for(let q=1;q<128;q++)if(vl[c*128+q]>bm){bm=vl[c*128+q];bv=q;}const v=clamp(bv,1,127),o0=ofv(of[c*4]),o1=ofv(of[c*4+1]),p0=of[c*4+2]>0,p1=of[c*4+3]>0;c++;
+    const s=Math.max((b+o0)*fd,lastEnd),e2=Math.max((en+o1)*fd,s+1e-8);lastEnd=e2;const on=b>0||p0,off=en<lastF||p1;if(off)lastClosed=en;const ss=Math.max(s+begin,0);cur.push({p:sym(k),s:ss,e:Math.max(e2+begin,ss),on,off,v});}
+   sp[k]=Math.max(lastClosed-stepF,0);}
+  /* across segments: a note that overlaps the last one of its pitch replaces it when it has its own beginning, otherwise continues it */
+  cur.sort(cmp);for(const ev of cur){let L=by.get(ev.p);if(!L){L=[];by.set(ev.p,L);}const last=L[L.length-1];if(last&&ev.s<last.e){if(ev.on)L[L.length-1]=ev;else{last.e=Math.max(ev.e,last.e);last.off=ev.off;}continue;}if(ev.on)L.push(ev);}
+  done++;prog&&prog(done/total);await new Promise(r=>setTimeout(r,0));}
+ const all=[];by.forEach(L=>{if(L.length)L[L.length-1].off=true;L.forEach(z=>{if(z.off)all.push(z);});});all.sort(cmp);const lastBy=new Map();for(const ev of all){const pv=lastBy.get(ev.p);if(pv&&ev.s<pv.e)pv.e=ev.s;lastBy.set(ev.p,ev);}
+ return all.filter(z=>z.s<z.e).sort(cmp);}
 /* one channel from one sample rate to another, through the browser's resampler */
 async function toRate(x,sr,to,len){const b=new AudioBuffer({length:x.length,numberOfChannels:1,sampleRate:sr});b.getChannelData(0).set(x);const oc=new OfflineAudioContext(1,len,to),s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(0);return new Float32Array((await oc.startRendering()).getChannelData(0));}
 /* which separator: 'hq' (MDX-Net) or 'fast' (Spleeter); remembered */
@@ -2717,12 +2761,16 @@ async function analyzeMedia(){
   const an=pcm.slice();if(pk<.9){const k=.9/pk;for(let i=0;i<an.length;i++)an[i]*=k;}
   /* a sung piece: hear the voice and the band separately */
   IMP.vraw=null;let voc=null,sung=null,sepNote='';
-  let band=null,st4=null,lay=null,tags0=null;dropStems();renderStems();IMP.stemDb=0;IMP.lv=null;
+  let band=null,st4=null,lay=null,tags0=null,tkOn=false,tkNote='';dropStems();renderStems();IMP.stemDb=0;IMP.lv=null;IMP.tk=0;IMP.ped=null;
   /* the four-way separator, when the original sound is wanted as well: its voice layer also serves the transcription */
   const keep4=$('#impStems').checked,four=!keep4&&$('#impSep').checked&&$('#impSepQ').value==='four'&&(STEM4.scn||!!STEM4.htd);
+  /* what plays decides how to listen: a band is separated, a piano by itself goes to the piano model */
+  const tkWant=$('#impPiano').checked;
+  if(four||tkWant){try{setProg(.01,'어떤 악기인지 알아보는 중');await loadLib('tf');try{await tf.setBackend('webgl');}catch(e){}await tf.ready();tags0=await INSTM.tags(an,p=>setProg(.01,`어떤 악기인지 알아보는 중 ${Math.round(p*100)}%`),()=>IMP.stop);}catch(e){if(e&&e.message==='stopped')throw e;tags0=null;}
+   if(tags0&&tkWant){const g=tagGroups(tags0),fam=tagFamilies(g);tkOn=!(g.drums>=.02||g.ebass>=.05||g.cbass>=.05)&&g.vocal<.05&&fam[0][0]==='keys'&&fam[0][1]>=.15&&fam[0][1]>=2.5*fam[1][1]&&g.piano>=.6*Math.max(g.epiano,g.harpsi);}}
   if(keep4||four){const useH=STEM4.use==='htd'&&!!STEM4.htd;try{
     /* for the transcription alone: not worth its minutes where the piece is plainly classical or one instrument family by itself (a piano, a guitar); there the quick voice separator does as well */
-    if(four){setProg(.01,'어떤 악기인지 알아보는 중');await loadLib('tf');try{await tf.setBackend('webgl');}catch(e){}await tf.ready();try{tags0=await INSTM.tags(an,p=>setProg(.01,`어떤 악기인지 알아보는 중 ${Math.round(p*100)}%`),()=>IMP.stop);}catch(e){if(e&&e.message==='stopped')throw e;tags0=null;}
+    if(four){
      if(tags0){const g=tagGroups(tags0),fam=tagFamilies(g),band=g.drums>=.02||g.ebass>=.05||g.cbass>=.05||Math.max(tags0[239],tags0[245],tags0[240],tags0[241])>=.08;if(Math.max(tags0[237],g.orch)>=.09||(!band&&g.vocal<.05&&fam[0][1]>=.15&&fam[0][1]>=2.5*fam[1][1]))throw new Error('plain');}}if(ab.sampleRate!==44100)throw new Error('rate');setProg(.01,'원곡 소리를 가르는 모델을 불러오는 중');await(useH?htdLoad:scnLoad)(p=>setProg(.01,`원곡 소리를 가르는 모델을 불러오는 중 ${Math.round(p*100)}%`));
     const sr=44100,a0=Math.round(from*sr),n44=Math.min(ab.length-a0,Math.round(dur*sr)),L=ab.getChannelData(0).subarray(a0,a0+n44),R=(ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0)).subarray(a0,a0+n44);
     if(!useH)SCN.step=four?.5:[.25,.5,.9].includes(+$('#impStemsQ').value)?+$('#impStemsQ').value:.25;st4=await(useH?separate4:separateScn)([L,R],p=>setProg(.02+p*.1,`원곡 소리를 드럼·베이스·나머지·보컬로 가르는 중 ${Math.round(p*100)}%`),()=>IMP.stop);
@@ -2752,6 +2800,14 @@ async function analyzeMedia(){
   else{await modelNotes(hear,(p,t)=>setProg(.14+p*(lay&&layB?.5:.63),`${t} ${Math.round(p*100)}%`),()=>IMP.stop);setLoud(IMP.raw,hear);IMP.raw=audibleNotes(IMP.raw);slowStarts(IMP.raw,hear,IMP.rate);}
   if(!IMP.raw.length&&!IMP.vraw)throw new Error('받아 적을 음을 찾지 못했습니다');
   if(lay&&layB){try{const b0=IMP.vraw?.76:.64,b1=IMP.vraw?.015:.13,fb=await layerFrames(norm(lay.ba.slice()),p=>setProg(b0+p*b1,`베이스: 음을 받아 적는 중 ${Math.round(p*100)}%`),()=>IMP.stop);IMP.Fb=fb.F;IMP.Ob=fb.O;IMP.bseg=lay.ba;}catch(e){if(e&&e.message==='stopped')throw e;IMP.Fb=IMP.Ob=IMP.bseg=null;}}
+  /* a piano by itself: its notes from the piano model (beginnings, lengths and strengths), everything else from the usual pass */
+  if(tkOn&&!IMP.vraw){try{setProg(.7,'피아노 전용 모델을 불러오는 중');await tkLoad(p=>setProg(.7,`피아노 전용 모델을 불러오는 중 ${Math.round(p*100)}%`));
+    const sr=ab.sampleRate,a0=Math.round(from*sr),nn=Math.min(ab.length-a0,Math.round(dur*sr)),c0=ab.getChannelData(0),c1=ab.numberOfChannels>1?ab.getChannelData(1):c0,m=new Float32Array(nn);for(let i=0;i<nn;i++)m[i]=.5*(c0[a0+i]+c1[a0+i]);
+    let x=sr===44100?m:await toRate(m,sr,44100,Math.round(nn*44100/sr));const R=IMP.rate||1;if(R!==1){const n2=Math.floor((x.length-1)/R),y=new Float32Array(n2);for(let i=0;i<n2;i++){const p=i*R,j=Math.floor(p),f=p-j;y[i]=x[j]*(1-f)+x[j+1]*f;}x=y;}
+    const ns=await tkTranscribe(x,p=>setProg(.7+p*.07,`피아노 전용 모델로 받아 적는 중 ${Math.round(p*100)}%`),()=>IMP.stop),raw=ns.filter(z=>z.p>0).map(z=>({pitchMidi:z.p,startTimeSeconds:z.s*R,durationSeconds:Math.max(.03,(z.e-z.s)*R),amplitude:.9,loud:null,vel:z.v}));
+    /* how loud each note is stays measured in the sound itself: the model's velocities did not follow the true ones on sampled pianos (correlation .3-.5 against .7-.8 for the measurement) */
+    if(raw.length>=8){setLoud(raw,an);IMP.raw=raw;IMP.tk=1;IMP.ped=ns.filter(z=>z.p===-64).map(z=>[z.s*R,z.e*R]);}}
+   catch(e){if(e&&e.message==='stopped')throw e;tkNote=' 피아노 전용 모델을 쓰지 못해 기본 모델로 받아 적었습니다.';if(e&&(e.message==='nomodel'||e.message==='sep model')){$('#impPiano').checked=false;$('#impPiano').disabled=true;tkNote=' 이 환경에는 피아노 전용 모델이 들어 있지 않아 기본 모델로 받아 적었습니다.';}}}
   setProg(.78,'박자를 찾는 중');await new Promise(r=>setTimeout(r,0));const info=analyzeFrom(an,pcm);let ip=null;
   const layKit=!!(lay&&layD&&lay.kit);if(lay&&layD){const od=onsetBands(norm(lay.dr));IMP.D=od.D;IMP.DP=od.P;IMP.dlay=1;}IMP.lay=lay?1:0;lay=null;
   try{setProg(.82,'어떤 악기인지 알아보는 중');IMP.tags=tags0||await INSTM.tags(an,p=>setProg(.82+p*.15,`어떤 악기인지 알아보는 중 ${Math.round(p*100)}%`),()=>IMP.stop);const ex0=extractParts(.42,40);ip=pickInst(IMP.tags,polyOf(IMP.raw),{mel:median(ex0.mel.map(n=>n.p)),bass:median(ex0.bas.map(n=>n.p))},sung);}catch(e){if(e&&e.message==='stopped')throw e;IMP.tags=null;}
@@ -2762,7 +2818,7 @@ async function analyzeMedia(){
   try{setProg(.96,'파트 음량을 원곡에 맞추는 중');mixed=await autoMix(p=>setProg(.96+p*.02,`파트 음량을 원곡에 맞추는 중 ${Math.round(p*100)}%`),{bass:BASSC});if(mixed)refreshImport();}catch(e){IMP.mix=null;}/* stopped or failed here: the transcription itself is complete, only the levels stay even */
   try{setProg(.98,'마디마다 세기를 원곡에 맞추는 중');dynS=await fitDyn(p=>setProg(.98+p*.02,`마디마다 세기를 원곡에 맞추는 중 ${Math.round(p*100)}%`));if(IMP.lv)IMP.stemDb=clamp(IMP.lv.v-IMP.lv.o,-30,30);if(dynS)refreshImport();}catch(e){IMP.dynC=null;dynS=null;refreshImport();}
   syncImportUI();setProg(1,'완료');
-  say(`받아 적었습니다. 템포 약 ${Math.round(IMP.o.bpm)} BPM, ${IMP.o.ts}박자로 봤어요.`+(IMP.bt0&&!info.steady?' 템포가 일정하지 않아 연주를 따라가며 박을 맞췄습니다.':'')+(info.sw?' 스윙 리듬으로 적었습니다.':'')+(IMP.vraw?' 노래를 반주에서 갈라 멜로디로 적었습니다.':sung===false?' 노래는 들리지 않아 악기 곡으로 봤습니다.':'')+sepNote+(Math.abs(IMP.tuneC)>=5?` 조율이 표준보다 ${Math.abs(Math.round(IMP.tuneC))}센트 ${IMP.tuneC>0?'높아':'낮아'} 재생도 그 높이에 맞췄습니다.`:IMP.cents?` 조율이 표준보다 ${Math.abs(Math.round(IMP.cents))}센트 ${IMP.cents>0?'높아':'낮아'} 맞춰서 들었습니다.`:'')+(mixed?' 파트별 음량은 원곡의 무게 배분에 맞췄습니다.':'')+(dynS?` 마디마다 세기도 원곡을 따라가게 맞췄습니다(원곡의 세기 폭 ${dynS.span}dB).`:'')+(IMP.lay?(IMP.o.drums?' 드럼과 베이스는 갈라 낸 소리에서 따로 받아 적었습니다.':' 베이스는 갈라 낸 소리에서 따로 받아 적었습니다.'):'')+(IMP.stems?' 원곡 소리도 갈래별로 갈라 두었습니다. 아래 ‘원곡 소리 층’에서 파트마다 고르세요.':'')+' 실제와 두 배·절반 차이 나면 ×2·÷2를 누르세요.');
+  say(`받아 적었습니다. 템포 약 ${Math.round(IMP.o.bpm)} BPM, ${IMP.o.ts}박자로 봤어요.`+(IMP.bt0&&!info.steady?' 템포가 일정하지 않아 연주를 따라가며 박을 맞췄습니다.':'')+(info.sw?' 스윙 리듬으로 적었습니다.':'')+(IMP.vraw?' 노래를 반주에서 갈라 멜로디로 적었습니다.':sung===false?' 노래는 들리지 않아 악기 곡으로 봤습니다.':'')+sepNote+(Math.abs(IMP.tuneC)>=5?` 조율이 표준보다 ${Math.abs(Math.round(IMP.tuneC))}센트 ${IMP.tuneC>0?'높아':'낮아'} 재생도 그 높이에 맞췄습니다.`:IMP.cents?` 조율이 표준보다 ${Math.abs(Math.round(IMP.cents))}센트 ${IMP.cents>0?'높아':'낮아'} 맞춰서 들었습니다.`:'')+(mixed?' 파트별 음량은 원곡의 무게 배분에 맞췄습니다.':'')+(dynS?` 마디마다 세기도 원곡을 따라가게 맞췄습니다(원곡의 세기 폭 ${dynS.span}dB).`:'')+(IMP.tk?' 피아노 독주로 보고 피아노 전용 모델로 받아 적었습니다.':tkNote)+(IMP.lay?(IMP.o.drums?' 드럼과 베이스는 갈라 낸 소리에서 따로 받아 적었습니다.':' 베이스는 갈라 낸 소리에서 따로 받아 적었습니다.'):'')+(IMP.stems?' 원곡 소리도 갈래별로 갈라 두었습니다. 아래 ‘원곡 소리 층’에서 파트마다 고르세요.':'')+' 실제와 두 배·절반 차이 나면 ×2·÷2를 누르세요.');
   setTimeout(()=>{$('#impProg').hidden=true;},800);$('#impReview').scrollIntoView({behavior:'smooth',block:'start'});}
  catch(e){$('#impProg').hidden=true;say(e.message==='stopped'?'분석을 멈췄습니다.':(e.message||'분석하지 못했습니다'),e.message!=='stopped');}
  finally{$('#impGo').disabled=!MEDIA;}}
@@ -2905,7 +2961,7 @@ function init(data){
  $('#impMedia').addEventListener('change',e=>pickMedia(e.target.files[0]||null));
  try{$('#vxAgree').checked=localStorage.getItem('akbo-vx-agree')==='1';}catch(e){}$('#impStemsAgree').checked=$('#vxAgree').checked;
  $('#vxAgree').addEventListener('change',()=>{try{localStorage.setItem('akbo-vx-agree',$('#vxAgree').checked?'1':'0');}catch(e){}vxGate();$('#impStemsAgree').checked=$('#vxAgree').checked;if($('#vxAgree').checked)say('');});
- $('#vxQ').value=sepQ('vx');$('#impSepQ').value=sepQ('imp');const setQ=(k,v)=>{try{localStorage.setItem('akbo-sepq-'+k,v);}catch(e){}};$('#vxQ').addEventListener('change',e=>setQ('vx',e.target.value));$('#impSepQ').addEventListener('change',e=>setQ('imp',e.target.value));
+ $('#vxQ').value=sepQ('vx');$('#impSepQ').value=sepQ('imp');const setQ=(k,v)=>{try{localStorage.setItem('akbo-sepq-'+k,v);}catch(e){}};$('#vxQ').addEventListener('change',e=>setQ('vx',e.target.value));$('#impSepQ').addEventListener('change',e=>setQ('imp',e.target.value));try{if(localStorage.getItem('akbo-piano')==='0')$('#impPiano').checked=false;}catch(e){}$('#impPiano').addEventListener('change',e=>{try{localStorage.setItem('akbo-piano',e.target.checked?'1':'0');}catch(err){}});
  $('#vxFile').addEventListener('change',e=>vxPick(e.target.files[0]||null));$('#vxGo').addEventListener('click',vxRun);$('#vxStop').addEventListener('click',()=>{VX.stop=true;});
  $('#vxOut').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.vxrow').dataset.k,a=b.dataset.act;if(a==='play'){if(VX.k===k)vxHalt();else vxPlay(k);}else vxSave(k,a,b);});
  $('#vxSeek').addEventListener('input',()=>{VX.seeking=true;const d=VX.dur||0;$('#vxTime').textContent=`${fmtSec(+$('#vxSeek').value/1000*d)} / ${fmtSec(d)}`;});
