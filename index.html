@@ -426,6 +426,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <p class="note">꺼낸 소리는 원래 음반의 소리 그대로입니다. 혼자 듣거나 연습하는 데만 쓰세요. 수익이 없어도 인터넷에 올리거나 남에게 나눠 주려면 권리자의 허락이 필요합니다.</p>
         <label class="check wide"><input type="checkbox" id="vxAgree"> 꺼낸 소리를 개인 감상·연습에만 쓰고, 권리자의 허락 없이 올리거나 나누지 않겠습니다.</label>
         <label class="drop"><input type="file" id="vxFile" accept="video/*,audio/*,.mp4,.mov,.m4a,.mp3,.wav,.ogg,.webm,.aac,.flac"><span id="vxLbl">영상이나 음원 파일 고르기</span></label>
+        <div class="tabcap"><button class="btn" id="vxRec" type="button"><i class="recdot" aria-hidden="true"></i><span>다른 탭 소리 녹음하기</span></button><span class="tablvl" id="vxLvl" hidden><i></i></span><span class="note" id="vxRecT">링크로 듣는 노래는 다른 탭에서 재생하고, 그 탭 소리를 녹음해서 가릅니다.</span></div>
         <div class="btns"><button class="btn primary" id="vxGo" type="button" disabled>보컬과 반주 가르기</button></div>
         <div class="prog" id="vxProg" hidden><div class="pbar"><i id="vxBar"></i></div><span id="vxProgT">준비 중</span><button class="btn" id="vxStop" type="button">중지</button></div>
         <div class="vx" id="vxOut" hidden>
@@ -1211,7 +1212,7 @@ function makeBufKit(KB,dest,db){const T=Tone,base=db??INST.drums.db,out=new T.Vo
  return{play:(ps,dur,time,vel)=>ps.forEach(p=>{const b=KB[p]||KB[DFB[p]]||KB[43];if(!b)return;try{
    if(p===42||p===44){open.forEach(g=>{try{g.gain.cancelScheduledValues(time);g.gain.setTargetAtTime(0,time,.012);}catch(e){}});open=[];}
    const g=new T.Gain({context:ctx,gain:vel}).connect(out),src=new T.ToneBufferSource({context:ctx,url:b}).connect(g);if(p===46)open.push(g);
-   if(!offline)src.onended=()=>{live.delete(src);try{src.dispose();g.dispose();}catch(e){}};live.add(src);src.start(time);}catch(e){}}),
+   if(!offline)src.onended=()=>{live.delete(src);try{src.dispose();g.dispose();}catch(e){}};live.add(src);src.start(time,onsetOf(b).lead);}catch(e){}}),
   setVol:d=>out.volume.value=base+d,off:()=>{live.forEach(s=>{try{s.stop();}catch(e){}});},dispose:()=>{live.forEach(s=>{try{s.stop();}catch(e){}});live.clear();setTimeout(()=>{try{out.dispose();}catch(e){}},1500);}};}
 function makeSynthVoice(key,dest){
  const T=Tone,x=INST[key];if(x.drum)return KITB?makeBufKit(KITB,dest):makeKit(dest);
@@ -1274,13 +1275,21 @@ function loadSampleSet(name){
 const smpNames=k=>INST[k].smp?[].concat(INST[k].smp):[];
 const kitMap=set=>Object.fromEntries(set.map);
 const KITDB=-4;
+/* where a sample really begins and how long it takes to speak. lead: silence before the sound (encoder padding), lag: from there until the sound reaches about a third of its level (bowed strings and choirs take a tenth of a second) */
+const ONS=new WeakMap();
+function onsetOf(buf){const ab=buf&&buf.getChannelData?buf:buf&&buf.get?buf.get():null;if(!ab)return{lead:0,lag:0};let o=ONS.get(ab);if(o)return o;
+ const x=ab.getChannelData(0),sr=ab.sampleRate,W=Math.max(1,Math.round(sr*.001)),n=Math.min(x.length,Math.round(sr*.8)),env=[];for(let i=0;i+W<=n;i+=W){let m=0;for(let j=i;j<i+W;j++){const v=Math.abs(x[j]);if(v>m)m=v;}env.push(m);}
+ let pk=0;env.forEach(v=>{if(v>pk)pk=v;});const a=env.findIndex(v=>v>=.03*pk),b=env.findIndex(v=>v>=.35*pk),lead=Math.max(0,(a<0?0:a)-1)*W/sr;o={lead,lag:Math.max(0,(b<0?0:b)*W/sr-lead)};ONS.set(ab,o);return o;}
+/* tempo-aware room: fast music gets a shorter tail so the notes stay apart */
+const revDecay=bpm=>clamp(2.4-(bpm-100)*.012,1.5,2.4),revWet=bpm=>bpm>140?.17:.2;
 function makeSampleVoice(key,sets,dest){
  const T=Tone,base=-3+(INST[key].g||0),vol=new T.Volume(base);vol.connect(dest||outNode());const ctx=vol.context,live=new Set(),rel=REL[key]??.22,offline=!!OUTDEST;
  /* offline: Tone runs its clock (and every onended) before the audio is rendered, so disposing there would silence the note */
  return{play:(ps,dur,time,vel)=>{const S=sets.length>1&&dur>=.6?sets[1]:sets[0],sus=SUST.has(key)||(sets.length>1&&dur>=.6);
    ps.forEach(p=>{let m=S.keys[0],bd=1e9;for(const k of S.keys){const d=Math.abs(k-p);if(d<bd){bd=d;m=k;}}const lp=sus&&S.loops?S.loops.get(m):null,buf=lp?lp.buf:S.map.get(m),g=new T.Gain({context:ctx,gain:S.norm*(.25+.75*vel)}).connect(vol);
-    const o={url:buf,playbackRate:2**((p-m)/12),fadeIn:.004,fadeOut:rel};if(lp){o.loop=true;o.loopStart=lp.ls;o.loopEnd=lp.le;}
-    try{const src=new T.ToneBufferSource({context:ctx,...o}).connect(g);if(!offline)src.onended=()=>{live.delete(src);try{src.dispose();g.dispose();}catch(e){}};live.add(src);src.start(time);src.stop(time+dur+rel*.5);}catch(e){try{g.dispose();}catch(_){}}});},
+    const r=2**((p-m)/12),on=onsetOf(buf),lag=on.lag/r,skip=Math.max(0,lag-Math.max(.012,.12*dur)),/* a short note keeps only the last of a slow rise, a long one all of it */adv=Math.min(.03,.5*(lag-skip)),t1=Math.max(time-adv,ctx.currentTime||0);
+    const o={url:buf,playbackRate:r,fadeIn:skip>.003?.01:.004,fadeOut:rel};if(lp){o.loop=true;o.loopStart=lp.ls;o.loopEnd=lp.le;}
+    try{const src=new T.ToneBufferSource({context:ctx,...o}).connect(g);if(!offline)src.onended=()=>{live.delete(src);try{src.dispose();g.dispose();}catch(e){}};live.add(src);src.start(t1,on.lead+skip*r);src.stop(time+dur+rel*.5);}catch(e){try{g.dispose();}catch(_){}}});},
   setVol:db=>vol.volume.value=base+db,off:()=>{live.forEach(s=>{try{s.stop();}catch(e){}});},dispose:()=>{live.forEach(s=>{try{s.stop();}catch(e){}});live.clear();setTimeout(()=>{try{vol.dispose();}catch(e){}},1500);}};}
 async function voiceFor(key,dest){const names=smpNames(key);if(state.snd==='sample'&&names.length){const sets=await Promise.all(names.map(loadSampleSet));return INST[key].drum?makeBufKit(kitMap(sets[0]),dest,KITDB):makeSampleVoice(key,sets,dest);}return makeSynthVoice(key,dest);}
 /* tracks that sound: switched on, and soloed if any track is soloed */
@@ -1295,6 +1304,7 @@ async function play(){
  if(!window.Tone){say('소리 라이브러리를 불러오지 못해 재생할 수 없습니다.',1);return;}
  try{await Tone.start();}catch(e){}
  const bus=audioBus();await bus.ready;const song=cur();if(!song)return;
+ try{const d=revDecay(song.tempo/(state.speed||1)>0?song.tempo*(state.speed||1):song.tempo);if(Math.abs(bus.rev.decay-d)>.05){bus.rev.decay=d;await bus.rev.generate();}bus.rev.wet.value=revWet(song.tempo*(state.speed||1));}catch(e){}
  const L=barT(song.ts),total=song.bars*L,seg=state.mode==='import'&&song===IMPSONG&&IMP.pseg&&IMP.pseg.length?IMP.pseg:tempoMap(song),R=state.speed||1,{st,en}=playSpan(song);
  const on=audible(song);
  bus.voices.forEach(v=>v.dispose());bus.voices.clear();
@@ -1440,24 +1450,24 @@ async function renderSong(song,prog){
  if(need.length)prog(`소리 준비 0/${need.length}`);
  await Promise.all(need.map(n=>withTimeout(loadSampleSet(n),30000).then(x=>{sets[n]=x;done++;prog(`소리 준비 ${done}/${need.length}`);}).catch(()=>{})));
  if(on.some(t=>INST[t.inst].drum)&&!KITB&&!on.every(t=>!INST[t.inst].drum||smpNames(t.inst).every(x=>sets[x]))){try{await kitBuffers();}catch(e){}}
- const L=barT(song.ts),total=song.bars*L,seg=tempoMap(song),sw=song.swing||0,SR=44100,lead=.1;
+ const L=barT(song.ts),total=song.bars*L,seg=tempoMap(song),sw=song.swing||0,SR=44100,lead=.1,PRE=.05;
  const tt=t=>{const m=t%TPQ;let sec=secAt(seg,t);if(sw&&(m===6||m===9))sec+=sw*2*segOf(seg,t).spt;return lead+sec;};
  const notes=[];on.forEach((t,ti)=>t.ev.forEach(e=>{if(e.t>=total)return;const a=tt(e.t),b=lead+secAt(seg,Math.min(total,e.t+e.d));notes.push({ti,a,dur:Math.max(.06,(b-a)*(e.fer?1.8:.94)),p:e.p,v:velOf(e)});}));
  const len=lead+secAt(seg,total)+3.2,N=Math.ceil(len*SR),mix=[new Float32Array(N),new Float32Array(N)],SEG=8,nseg=Math.ceil(len/SEG);
  /* dry render in short segments: offline graphs keep every scheduled node alive to the end, so a whole-song graph grows too heavy */
  for(let k=0;k<nseg;k++){const s0=k*SEG,grp=notes.filter(n=>n.a>=s0&&n.a<s0+SEG);if(!grp.length)continue;
   prog(`소리를 만드는 중 ${Math.round(k/nseg*100)}%`);
-  const segLen=Math.min(len-s0+1,Math.max(...grp.map(n=>n.a+n.dur))-s0+2.5);
+  const segLen=PRE+Math.min(len-s0+1,Math.max(...grp.map(n=>n.a+n.dur))-s0+2.5);
   const tb=await Tone.Offline(()=>{OUTDEST=Tone.getDestination();try{const vs={};
     for(const n of grp){let v=vs[n.ti];if(!v){const t=on[n.ti],names=smpNames(t.inst),pn=new Tone.Panner(clamp(+t.pan||0,-1,1)).toDestination(),ok=state.snd==='sample'&&names.length&&names.every(x=>sets[x]);try{v=ok?(INST[t.inst].drum?makeBufKit(kitMap(sets[names[0]]),pn,KITDB):makeSampleVoice(t.inst,names.map(x=>sets[x]),pn)):makeSynthVoice(t.inst,pn);}catch(e){v=makeSynthVoice(t.inst,pn);}v.setVol(t.vol||0);vs[n.ti]=v;}
-     v.play(n.p,n.dur,n.a-s0,n.v);}}finally{OUTDEST=null;}},segLen,2,SR);
-  const ab=tb.get(),o=Math.round(s0*SR);for(let c=0;c<2;c++){const src=ab.getChannelData(Math.min(c,ab.numberOfChannels-1)),dst=mix[c],m=Math.min(src.length,N-o);for(let i=0;i<m;i++)dst[o+i]+=src[i];}
+     v.play(n.p,n.dur,n.a-s0+PRE,n.v);}}finally{OUTDEST=null;}},segLen,2,SR);
+  const ab=tb.get(),o=Math.round((s0-PRE)*SR);for(let c=0;c<2;c++){const src=ab.getChannelData(Math.min(c,ab.numberOfChannels-1)),dst=mix[c],m=Math.min(src.length,N-o);for(let i=Math.max(0,-o);i<m;i++)dst[o+i]+=src[i];}
   await new Promise(r=>setTimeout(r,0));}
  const clips=(song.rec||[]).filter(c=>c.on);
  for(const c of clips){const b=await clipBuffer(c).catch(()=>null);if(!b)continue;prog('녹음을 섞는 중');const oc=new OfflineAudioContext(2,Math.ceil(b.duration*SR),SR),sn=oc.createBufferSource();sn.buffer=b;sn.connect(oc.destination);sn.start();const r=await oc.startRendering(),g=10**((c.vol||0)/20),o=Math.round((lead+c.off)*SR);
   for(let ch=0;ch<2;ch++){const src=r.getChannelData(Math.min(ch,r.numberOfChannels-1)),dst=mix[ch];for(let i=0;i<src.length;i++){const j=o+i;if(j>=0&&j<N)dst[j]+=src[i]*g;}}}
  prog('잔향을 입히는 중');
- const out=await Tone.Offline(async()=>{const T=Tone,rev=new T.Reverb({decay:2.4,preDelay:.02,wet:.2}),comp=new T.Compressor(-16,3),lim=new T.Limiter(-1);rev.chain(comp,lim,T.getDestination());await rev.ready;
+ const out=await Tone.Offline(async()=>{const T=Tone,rev=new T.Reverb({decay:revDecay(song.tempo),preDelay:.02,wet:revWet(song.tempo)}),comp=new T.Compressor(-16,3),lim=new T.Limiter(-1);rev.chain(comp,lim,T.getDestination());await rev.ready;
   const pl=new T.Player(T.ToneAudioBuffer.fromArray(mix)).connect(rev);pl.start(0);},len,2,SR);
  return out.get();}
 async function encodeMp3(ab,prog){await loadLib('lame');const enc=new lamejs.Mp3Encoder(2,ab.sampleRate,192),Lc=ab.getChannelData(0),Rc=ab.numberOfChannels>1?ab.getChannelData(1):Lc,n=Lc.length,blk=1152*24,out=[];
@@ -2337,10 +2347,13 @@ async function analyzeMedia(){
  catch(e){$('#impProg').hidden=true;say(e.message==='stopped'?'분석을 멈췄습니다.':(e.message||'분석하지 못했습니다'),e.message!=='stopped');}
  finally{$('#impGo').disabled=!MEDIA;}}
 /* ---------- import: record another tab's sound ---------- */
-const TAB={rec:null,stream:null,chunks:[],t0:0,timer:0,ac:null,an:null,max:IMPMAX,mime:''};
+const TAB={rec:null,stream:null,chunks:[],t0:0,timer:0,ac:null,an:null,max:IMPMAX,mime:'',to:'imp'};
+/* the recorder serves two places: the transcription card and the vocal tab. [button, level meter, status line, label while recording] */
+const TABUI={imp:['#tabRec','#tabLvl','#tabRecT','녹음 멈추고 받아 적기'],vx:['#vxRec','#vxLvl','#vxRecT','녹음 멈추고 가르기']},tabUi=()=>TABUI[TAB.to]||TABUI.imp;
 const fmtSec=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
 const capBlocked=()=>{try{const pp=document.permissionsPolicy||document.featurePolicy;return!!(pp&&pp.allowsFeature&&!pp.allowsFeature('display-capture'));}catch(e){return false;}};
-async function tabRecToggle(){if(TAB.rec){tabRecStop();return;}
+async function tabRecToggle(to){if(TAB.rec){tabRecStop();return;}TAB.to=to==='vx'?'vx':'imp';
+ if(TAB.to==='vx'&&!$('#vxAgree').checked){say('위의 안내에 동의하면 녹음할 수 있습니다.');return;}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){say('이 브라우저는 탭 소리 녹음을 지원하지 않습니다. PC용 Chrome이나 Edge에서 열어 주세요.',1);return;}
  if(capBlocked()){say('Claude 앱 안에서는 탭 녹음이 막혀 있습니다. 직접 웹에 올린 주소에서 열어 주세요.',1);return;}
  let st;
@@ -2348,27 +2361,28 @@ async function tabRecToggle(){if(TAB.rec){tabRecStop();return;}
  catch(e){const framed=window.top!==window,denied=e&&e.name==='NotAllowedError';say(denied&&framed?'이 화면에서는 탭 녹음이 막혀 있습니다. 직접 웹에 올린 주소에서 열어 주세요.':denied?'녹음을 취소했습니다.':'탭 소리를 녹음할 수 없습니다. PC용 Chrome이나 Edge에서 열어 주세요.',!denied||framed);return;}
  const at=st.getAudioTracks();
  if(!at.length){st.getTracks().forEach(t=>t.stop());say("소리가 공유되지 않았습니다. 공유 창에서 영상이 나오는 '탭'을 고르고 '탭 오디오도 공유'를 켜 주세요.",1);return;}
- if(PB.on)stop();if(PREV)previewSeg();
+ if(PB.on)stop();if(PREV)previewSeg();vxHalt();
  const as=new MediaStream(at);let mime='';for(const m of['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])if(MediaRecorder.isTypeSupported(m)){mime=m;break;}
  let rec;try{rec=new MediaRecorder(as,mime?{mimeType:mime,audioBitsPerSecond:192000}:{});}catch(e){st.getTracks().forEach(t=>t.stop());say('이 브라우저에서는 녹음할 수 없습니다.',1);return;}
  TAB.chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)TAB.chunks.push(e.data);};rec.onstop=tabRecDone;
  st.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(TAB.rec)tabRecStop();}));
  Object.assign(TAB,{rec,stream:st,t0:performance.now(),mime:rec.mimeType||mime||'audio/webm'});rec.start(1000);
  try{const ac=new AudioContext(),src=ac.createMediaStreamSource(as),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);TAB.ac=ac;TAB.an=an;}catch(e){}
- const btn=$('#tabRec');btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent='녹음 멈추고 받아 적기';$('#tabLvl').hidden=false;
+ const ui=tabUi(),btn=$(ui[0]);btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent=ui[3];$(ui[1]).hidden=false;
  const buf=new Float32Array(1024);let heard=false;
  TAB.timer=setInterval(()=>{if(!TAB.rec)return;const sec=(performance.now()-TAB.t0)/1000;let lv=0;if(TAB.an){TAB.an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];lv=Math.sqrt(q/buf.length);}if(lv>.003)heard=true;
-  $('#tabLvl i').style.width=Math.min(100,Math.round(Math.sqrt(lv)*260))+'%';
-  $('#tabRecT').textContent=`녹음 중 ${fmtSec(sec)} / 최대 ${fmtSec(TAB.max)}`+(heard?'':' · 아직 소리가 없습니다. 영상 탭에서 재생해 주세요.');
+  $(ui[1]+' i').style.width=Math.min(100,Math.round(Math.sqrt(lv)*260))+'%';
+  $(ui[2]).textContent=`녹음 중 ${fmtSec(sec)} / 최대 ${fmtSec(TAB.max)}`+(heard?'':' · 아직 소리가 없습니다. 영상 탭에서 재생해 주세요.');
   if(sec>=TAB.max)tabRecStop();},200);
  say('녹음을 시작했습니다. 영상 탭에서 곡을 재생하고, 다 들으면 이 화면으로 돌아와 녹음을 멈추세요.');}
 function tabRecStop(){const r=TAB.rec;if(!r)return;TAB.rec=null;clearInterval(TAB.timer);try{if(r.state!=='inactive')r.stop();}catch(e){}
  if(TAB.stream)TAB.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});TAB.stream=null;try{TAB.ac&&TAB.ac.close();}catch(e){}TAB.ac=TAB.an=null;
- const btn=$('#tabRec');btn.setAttribute('aria-pressed','false');btn.querySelector('span').textContent='다른 탭 소리 녹음하기';$('#tabLvl').hidden=true;}
-async function tabRecDone(){const blob=new Blob(TAB.chunks,{type:TAB.mime});TAB.chunks=[];
- if(blob.size<4000){$('#tabRecT').textContent='녹음된 소리가 없습니다. 영상 탭을 고르고 탭 오디오 공유를 켠 뒤 다시 해 주세요.';return;}
+ const ui=tabUi(),btn=$(ui[0]);btn.setAttribute('aria-pressed','false');btn.querySelector('span').textContent='다른 탭 소리 녹음하기';$(ui[1]).hidden=true;}
+async function tabRecDone(){const blob=new Blob(TAB.chunks,{type:TAB.mime}),lbl=$(tabUi()[2]);TAB.chunks=[];
+ if(blob.size<4000){lbl.textContent='녹음된 소리가 없습니다. 영상 탭을 고르고 탭 오디오 공유를 켠 뒤 다시 해 주세요.';return;}
  const d=new Date(),name=`탭 녹음 ${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}.${/ogg/.test(TAB.mime)?'ogg':'webm'}`;
- $('#tabRecT').textContent='녹음을 마쳤습니다. 받아 적는 중입니다.';
+ if(TAB.to==='vx'){lbl.textContent='녹음을 마쳤습니다. 보컬과 반주를 가릅니다.';await vxPick(new File([blob],name,{type:TAB.mime}));if(!VX.ab){lbl.textContent='녹음에서 소리를 읽지 못했습니다. 다시 녹음해 주세요.';return;}lbl.textContent=`${fmtSec(VX.ab.duration)} 녹음했습니다.`;vxRun();return;}
+ lbl.textContent='녹음을 마쳤습니다. 받아 적는 중입니다.';
  await pickMedia(new File([blob],name,{type:TAB.mime}));if(!MEDIA)return;
  const ch=MEDIA.ab.getChannelData(0),sr=MEDIA.ab.sampleRate;let i0=0;while(i0<ch.length&&Math.abs(ch[i0])<.01)i0++;
  if(i0>=ch.length){$('#tabRecT').textContent='녹음에 소리가 없습니다. 탭 오디오 공유를 켰는지 확인해 주세요.';return;}
@@ -2443,7 +2457,7 @@ function init(data){
  $('#voice').addEventListener('change',e=>{state.voice=+e.target.value;save();say(state.voice===2?'2성부(아래, 기둥 아래로)로 입력합니다. 1성부 음과 겹쳐도 지워지지 않아요.':'1성부로 입력합니다.');});
  $('#zoomIn').addEventListener('click',()=>{state.zoom=clamp(state.zoom+4,10,40);sizeRoll();save();});
  $('#zoomOut').addEventListener('click',()=>{state.zoom=clamp(state.zoom-4,10,40);sizeRoll();save();});
- $('#tabRec').addEventListener('click',tabRecToggle);$('#omrStop').addEventListener('click',()=>{OMR.stop=true;say('지금 읽는 부분까지만 옮기고 멈춥니다…');});if(capBlocked())$('#tabRecT').textContent='이 기능은 직접 웹에 올린 주소를 PC용 Chrome·Edge로 열었을 때 쓸 수 있습니다. Claude 앱 안에서는 막혀 있습니다.';$('#undo').addEventListener('click',doUndo);$('#redo').addEventListener('click',doRedo);
+ $('#tabRec').addEventListener('click',()=>tabRecToggle('imp'));$('#vxRec').addEventListener('click',()=>tabRecToggle('vx'));if(capBlocked())$('#vxRecT').textContent='탭 녹음은 직접 웹에 올린 주소를 PC용 Chrome·Edge로 열었을 때 쓸 수 있습니다. Claude 앱 안에서는 막혀 있습니다.';$('#omrStop').addEventListener('click',()=>{OMR.stop=true;say('지금 읽는 부분까지만 옮기고 멈춥니다…');});if(capBlocked())$('#tabRecT').textContent='이 기능은 직접 웹에 올린 주소를 PC용 Chrome·Edge로 열었을 때 쓸 수 있습니다. Claude 앱 안에서는 막혀 있습니다.';$('#undo').addEventListener('click',doUndo);$('#redo').addEventListener('click',doRedo);
  $('#clearTrk').addEventListener('click',()=>{const t=selTrack();if(!t||!t.ev.length)return;pushUndo();t.ev=[];manChanged();say(INST[t.inst].ko+' 트랙을 비웠습니다. 되돌리기로 살릴 수 있습니다.');});
  $('#midiBtn').addEventListener('click',connectMidi);
  $('#newSong').addEventListener('click',()=>{pushUndo();if(PB.on)stop();const t={uid:newId(),inst:'piano',on:true,vol:0,role:'chords',ev:[]};state.man={v:2,key:'0,major',ts:{n:4,d:4},tempo:100,bars:8,swing:0,tchg:[],kchg:[],tracks:[t]};state.sel=t.uid;CUR.tick=0;syncEditUI();renderTracks();renderChanges();sizeRoll();scheduleScore();save();say('빈 악보를 만들었습니다. 되돌리기로 이전 악보를 살릴 수 있습니다.');});
