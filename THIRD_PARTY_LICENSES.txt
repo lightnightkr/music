@@ -1289,6 +1289,16 @@ SOFTWARE.
 
 --------------------------------------------------
 
+## Hybrid Transformer Demucs (optional four-way separator: drums / bass / other / vocals)
+The app can run the "htdemucs" model (Meta Platforms, Inc.) when the user supplies its weights file
+(htdemucs.onnx, e.g. from the npm package "demucs" 1.0.0, github.com/bakkot/demucs-js).
+THE WEIGHTS ARE NOT PART OF THIS APP AND ARE NOT DISTRIBUTED WITH IT. According to the notice of that
+package they derive from weights that Meta makes available for personal and research use only.
+The pre- and post-processing around the model in this app (spectrogram, segment overlap) was written
+for this app following the published method; the reference implementations are
+Demucs (github.com/facebookresearch/demucs), Copyright (c) Meta Platforms, Inc. and affiliates, MIT License, and
+demucs-js, Copyright (c) Kevin Gibbons and contributors, MIT License.
+
 ## ONNX Runtime Web 1.31.1 (runs the separation model)
 https://github.com/microsoft/onnxruntime  -  shipped unmodified as lib/ort.wasm.min.js, lib/ort-wasm-simd-threaded.mjs and lib/ort-wasm-simd-threaded.wasm
 License: MIT
