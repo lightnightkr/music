@@ -1250,6 +1250,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## UVR MDX-Net model UVR_MDXNET_1_9703 (the high-quality voice / accompaniment separator)
+Trained by the core developers of Ultimate Vocal Remover, Anjok07 and aufr33
+(https://github.com/Anjok07/ultimatevocalremovergui). The project's README states that its code is MIT-licensed and asks
+third-party developers who use its models to honor the MIT license and to credit UVR and its developers.
+ONNX file as distributed by the sherpa-onnx project (https://github.com/k2-fsa/sherpa-onnx, release "source-separation-models").
+Shipped as sep/mdx.*.json (the ONNX file split in three and base64-encoded, otherwise unmodified).
+The network architecture is MDX-Net by KUIELab.
+
+--------------------------------------------------
+
 ## Spleeter 2-stems model (separating the singing voice from the accompaniment)
 Model weights from Spleeter by Deezer (https://github.com/deezer/spleeter, 2stems), converted to ONNX with 16-bit float weights
 by the sherpa-onnx project (https://github.com/k2-fsa/sherpa-onnx, release "source-separation-models", Apache-2.0 conversion scripts).

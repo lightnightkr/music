@@ -370,7 +370,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <label class="f"><span>시작 지점(초)</span><input type="number" id="impFrom" min="0" value="0" inputmode="decimal"></label>
           <label class="f"><span>분석 길이(초, 최대 900 = 15분)</span><input type="number" id="impLen" min="5" max="900" value="90" inputmode="numeric"></label>
         </div>
-        <label class="check wide"><input type="checkbox" id="impSep" checked> 노래(보컬)를 반주와 갈라서 받아 적기 · 노래가 있는 곡의 멜로디가 훨씬 정확해지고 시간은 두 배쯤 걸립니다. 처음 한 번 모델 약 70MB를 받습니다.</label>
+        <label class="check wide"><input type="checkbox" id="impSep" checked> 노래(보컬)를 반주와 갈라서 받아 적기 · 노래가 있는 곡의 멜로디가 훨씬 정확해지고 시간이 더 걸립니다.</label>
+        <div class="fields"><label class="f"><span>가르는 품질</span><select id="impSepQ"><option value="fast">빠름 · 받아 적기에는 이것으로 충분</option><option value="hq">고품질 · 곡 길이만큼 더 걸리고 결과는 비슷</option></select></label></div>
         <div class="btns"><button class="btn" id="impPreview" type="button" disabled>구간 들어 보기</button><button class="btn primary" id="impGo" type="button" disabled>받아 적기 시작</button></div>
         <div class="prog" id="impProg" hidden><div class="pbar"><i id="impBar"></i></div><span id="impProgT">준비 중</span><button class="btn" id="impStop" type="button">중지</button></div>
       </article>
@@ -422,11 +423,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="vxwrap">
       <article class="card">
         <h2>보컬 꺼내기</h2>
-        <p>노래가 든 영상·음원에서 목소리와 반주(MR)를 갈라 따로 듣고 저장합니다. 악보는 만들지 않습니다. 소리는 이 기기 안에서만 처리하고, 처음 한 번 모델 약 70MB를 받습니다. 한 번에 15분까지 가릅니다.</p>
+        <p>노래가 든 영상·음원에서 목소리와 반주(MR)를 갈라 따로 듣고 저장합니다. 악보는 만들지 않습니다. 소리는 이 기기 안에서만 처리하고, 처음 한 번 모델 약 55MB를 받습니다. 한 번에 15분까지 가릅니다.</p>
         <p class="note">꺼낸 소리는 원래 음반의 소리 그대로입니다. 혼자 듣거나 연습하는 데만 쓰세요. 수익이 없어도 인터넷에 올리거나 남에게 나눠 주려면 권리자의 허락이 필요합니다.</p>
         <label class="check wide"><input type="checkbox" id="vxAgree"> 꺼낸 소리를 개인 감상·연습에만 쓰고, 권리자의 허락 없이 올리거나 나누지 않겠습니다.</label>
         <label class="drop"><input type="file" id="vxFile" accept="video/*,audio/*,.mp4,.mov,.m4a,.mp3,.wav,.ogg,.webm,.aac,.flac"><span id="vxLbl">영상이나 음원 파일 고르기</span></label>
         <div class="tabcap"><button class="btn" id="vxRec" type="button"><i class="recdot" aria-hidden="true"></i><span>다른 탭 소리 녹음하기</span></button><span class="tablvl" id="vxLvl" hidden><i></i></span><span class="note" id="vxRecT">링크로 듣는 노래는 다른 탭에서 재생하고, 그 탭 소리를 녹음해서 가릅니다.</span></div>
+        <div class="fields"><label class="f"><span>가르는 품질</span><select id="vxQ"><option value="hq">고품질 · 잡음이 적고 곡 길이만큼 걸림</option><option value="fast">빠름 · 몇십 초, 잡음이 더 남음</option></select></label></div>
         <div class="btns"><button class="btn primary" id="vxGo" type="button" disabled>보컬과 반주 가르기</button></div>
         <div class="prog" id="vxProg" hidden><div class="pbar"><i id="vxBar"></i></div><span id="vxProgT">준비 중</span><button class="btn" id="vxStop" type="button">중지</button></div>
         <div class="vx" id="vxOut" hidden>
@@ -477,7 +479,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>Verovio 악보 조판 엔진, RISM Digital Center (LGPL-3.0) · Leipzig 악보 글꼴 (SIL OFL 1.1) · lamejs MP3 인코더, LAME 기반 (LGPL-3.0)</li>
       <li>Basic Pitch 음 인식 모델·코드, Spotify (Apache-2.0) · TensorFlow.js, Google (Apache-2.0) · PDF.js, Mozilla (Apache-2.0)</li>
       <li>악기 인식: EfficientAT MobileNetV3 mn10_as 모델, Florian Schmid 외 (MIT) · AudioSet 분류 체계, Google (CC BY 4.0)</li>
-      <li>노래·반주 분리: Spleeter 2stems 모델, Deezer (MIT) · ONNX 변환 sherpa-onnx · ONNX Runtime Web, Microsoft (MIT)</li>
+      <li>노래·반주 분리(고품질): UVR MDX-Net 모델 UVR_MDXNET_1_9703, Ultimate Vocal Remover의 Anjok07·aufr33 (MIT) · ONNX 배포 sherpa-onnx</li>
+      <li>노래·반주 분리(빠름): Spleeter 2stems 모델, Deezer (MIT) · ONNX 변환 sherpa-onnx · 실행 엔진 ONNX Runtime Web, Microsoft (MIT)</li>
       <li>악기 소리: FluidR3_GM 사운드폰트 (Frank Wen, MIT) · 가락 악기 MP3 변환 Benjamin Gleitzman (CC BY 3.0) · 드럼 세트 5종은 같은 사운드폰트의 타악기 소리에서 뽑음</li>
       <li>글꼴: IBM Plex Sans KR (SIL Open Font License 1.1)</li>
     </ul>
@@ -2244,10 +2247,13 @@ async function modelNotes(an,prog,stop){await loadLib('tf');
    Spleeter's two-stem U-Net (vocals / accompaniment) run with ONNX Runtime. The model was trained on 44.1 kHz audio with a 4096/1024 transform;
    at 22.05 kHz a 2048/512 transform covers the same 0-11 kHz grid, so everything here stays at the sample rate of the note model. */
 const SEP={p:null,N:2048,H:512,F:1024,T:512};
-function sepLoad(){return SEP.p||(SEP.p=(async()=>{await loadLib('ort');const O=window.ort;O.env.wasm.wasmPaths=new URL('lib/',document.baseURI).href;O.env.wasm.numThreads=1;
-  const get=async name=>{const parts=[];let n=0;for(let i=0;i<2;i++){const res=await fetch(`sep/${name}.${i}.json`);if(!res.ok)throw new Error('sep model');const j=await res.json(),bin=atob(j.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);parts.push(u);n+=u.length;}
-   const all=new Uint8Array(n);let o=0;parts.forEach(u=>{all.set(u,o);o+=u.length;});return O.InferenceSession.create(all,{executionProviders:['wasm'],graphOptimizationLevel:'all'});};
-  return{O,v:await get('vocals'),a:await get('accompaniment')};})().catch(e=>{SEP.p=null;throw e;}));}
+/* the model runtime; more than one thread only where the page is cross-origin isolated (the self-hosted site, through its service worker) */
+let ORTP=null;
+function ortReady(){return ORTP||(ORTP=(async()=>{await loadLib('ort');const O=window.ort;O.env.wasm.wasmPaths=new URL('lib/',document.baseURI).href;O.env.wasm.numThreads=self.crossOriginIsolated?clamp(navigator.hardwareConcurrency||2,1,8):1;return O;})().catch(e=>{ORTP=null;throw e;}));}
+/* a model shipped as base64 pieces sep/<name>.<i>.json */
+async function sepSession(O,name,parts){const us=[];let n=0;for(let i=0;i<parts;i++){const res=await fetch(`sep/${name}.${i}.json`);if(!res.ok)throw new Error('sep model');const j=await res.json(),bin=atob(j.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);us.push(u);n+=u.length;}
+ const all=new Uint8Array(n);let o=0;us.forEach(u=>{all.set(u,o);o+=u.length;});return O.InferenceSession.create(all,{executionProviders:['wasm'],graphOptimizationLevel:'all'});}
+function sepLoad(){return SEP.p||(SEP.p=(async()=>{const O=await ortReady();return{O,v:await sepSession(O,'vocals',2),a:await sepSession(O,'accompaniment',2)};})().catch(e=>{SEP.p=null;throw e;}));}
 function makeFFT(N){const bits=Math.round(Math.log2(N)),rev=new Uint32Array(N),cs=new Float32Array(N/2),sn=new Float32Array(N/2);for(let i=0;i<N;i++){let r=0;for(let b=0;b<bits;b++)if(i&(1<<b))r|=1<<(bits-1-b);rev[i]=r;}for(let i=0;i<N/2;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=Math.sin(2*Math.PI*i/N);}
  return(re,im,inv)=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
   for(let len=2;len<=N;len<<=1){const h=len>>1,st=N/len;for(let i=0;i<N;i+=len)for(let k=0;k<h;k++){const wr=cs[k*st],wi=inv?sn[k*st]:-sn[k*st],a=i+k,b=a+h,xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;}}
@@ -2264,6 +2270,35 @@ async function separate(ch,prog,stop,opt){const N=opt&&opt.N||SEP.N,H=N/4,{F,T}=
   prog((s+1)/ns);await new Promise(r=>setTimeout(r,0));}
  if(st)return outs.map(x=>{const v=x.subarray(N,N+n);for(let i=0;i<n;i++)v[i]/=1.5;return v;});
  const voc=new Float32Array(n);for(let i=0;i<n;i++)voc[i]=out0[N+i]/3;return voc;}
+/* ---------- the stronger separator: MDX-Net (UVR_MDXNET_1_9703), about ten times the work of the fast one ----------
+   Complex spectrogram in, the voice's complex spectrogram out: transform 6144/1024 at 44.1 kHz, the lowest 2048 bins (to 14.7 kHz), 256 frames at a time. */
+const MDX={p:null,NF:6144,H:1024,F:2048,T:256};
+function mdxLoad(){return MDX.p||(MDX.p=(async()=>{const O=await ortReady();return{O,s:await sepSession(O,'mdx',3)};})().catch(e=>{MDX.p=null;throw e;}));}
+/* transform of length 3 x 2^k from three power-of-two transforms */
+function makeFFT3(N){const M=N/3,f=makeFFT(M),cs=new Float32Array(N),sn=new Float32Array(N),ar=[0,1,2].map(()=>new Float32Array(M)),ai=[0,1,2].map(()=>new Float32Array(M));for(let i=0;i<N;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=Math.sin(2*Math.PI*i/N);}
+ return(re,im,inv)=>{if(inv)for(let i=0;i<N;i++)im[i]=-im[i];
+  for(let r=0;r<3;r++){const a=ar[r],b=ai[r];for(let m=0,j=r;m<M;m++,j+=3){a[m]=re[j];b[m]=im[j];}f(a,b,false);}
+  const a0=ar[0],b0=ai[0],a1=ar[1],b1=ai[1],a2=ar[2],b2=ai[2];
+  for(let k=0;k<N;k++){const q=k%M,t2=(2*k)%N,c1=cs[k],s1=-sn[k],c2=cs[t2],s2=-sn[t2];re[k]=a0[q]+a1[q]*c1-b1[q]*s1+a2[q]*c2-b2[q]*s2;im[k]=b0[q]+a1[q]*s1+b1[q]*c1+a2[q]*s2+b2[q]*c2;}
+  if(inv){const g=1/N;for(let i=0;i<N;i++){re[i]*=g;im[i]*=-g;}}};}
+/* ch: [left,right] at 44.1 kHz -> the voice, [left,right] */
+async function separateMdx(ch,prog,stop){const{NF,H,F,T}=MDX,M=await mdxLoad(),n=ch[0].length,chunk=H*(T-1),trim=NF/2,gen=chunk-2*trim,fft=makeFFT3(NF),win=new Float32Array(NF);for(let i=0;i<NF;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/NF);
+ const L=NF+H*(T-1),nrm=new Float32Array(L);for(let t=0;t<T;t++)for(let i=0;i<NF;i++)nrm[t*H+i]+=win[i]*win[i];
+ const out=[new Float32Array(n),new Float32Array(n)],re=new Float32Array(NF),im=new Float32Array(NF),seg=new Float32Array(chunk+NF),acc=new Float32Array(L),inp=new Float32Array(4*F*T),nc=Math.ceil(n/gen),FT=F*T;
+ for(let k=0;k<nc;k++){if(stop())throw new Error('stopped');const s0=k*gen-trim;/* this piece covers [s0, s0+chunk) of the song (silence outside it), mirrored at its ends for the transform */
+  for(let c=0;c<2;c++){const x=ch[c];for(let i=0;i<chunk+NF;i++){let j=i-trim;if(j<0)j=-j;else if(j>=chunk)j=2*(chunk-1)-j;const q=s0+j;seg[i]=q>=0&&q<n?x[q]:0;}
+   for(let t=0;t<T;t++){const o=t*H;for(let i=0;i<NF;i++){re[i]=seg[o+i]*win[i];im[i]=0;}fft(re,im,false);const a=2*c*FT+t,b=(2*c+1)*FT+t;for(let f=0;f<F;f++){inp[a+f*T]=re[f];inp[b+f*T]=im[f];}}}
+  const y=(await M.s.run({input:new M.O.Tensor('float32',inp,[1,4,F,T])})).output.data;await new Promise(r=>setTimeout(r,0));
+  for(let c=0;c<2;c++){acc.fill(0);const a=2*c*FT,b=(2*c+1)*FT;
+   for(let t=0;t<T;t++){re.fill(0);im.fill(0);for(let f=0;f<F;f++){const vr=y[a+f*T+t],vi=y[b+f*T+t];re[f]=vr;im[f]=vi;if(f){re[NF-f]=vr;im[NF-f]=-vi;}}fft(re,im,true);const o=t*H;for(let i=0;i<NF;i++)acc[o+i]+=re[i]*win[i];}
+   const dst=out[c],d0=k*gen;for(let j=0;j<gen;j++){const q=d0+j;if(q>=n)break;const p=j+2*trim;dst[q]=acc[p]/nrm[p];}}
+  prog((k+1)/nc);await new Promise(r=>setTimeout(r,0));}
+ return out;}
+/* one channel from one sample rate to another, through the browser's resampler */
+async function toRate(x,sr,to,len){const b=new AudioBuffer({length:x.length,numberOfChannels:1,sampleRate:sr});b.getChannelData(0).set(x);const oc=new OfflineAudioContext(1,len,to),s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(0);return new Float32Array((await oc.startRendering()).getChannelData(0));}
+/* which separator: 'hq' (MDX-Net) or 'fast' (Spleeter); remembered */
+/* listening (the vocal tab) defaults to the strong one; for taking down notes the fast one measured just as good */
+const sepQ=k=>{const d=k==='vx'?'hq':'fast';try{const v=localStorage.getItem('akbo-sepq-'+k);return v==='fast'||v==='hq'?v:d;}catch(e){return d;}};
 /* is somebody singing? share of the one-second stretches in which the voice stem carries a good part of the sound */
 function vocalShare(voc,mix){const W=22050,rms=(x,a)=>{let s=0;const b=Math.min(x.length,a+W);for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/Math.max(1,b-a));};let top=0;const rm=[],rv=[];for(let a=0;a+W/2<mix.length;a+=W){rm.push(rms(mix,a));rv.push(rms(voc,a));top=Math.max(top,rm[rm.length-1]);}
  let on=0,tot=0;rm.forEach((m,i)=>{if(m<.05*top)return;tot++;if(rv[i]>=.4*m)on++;});return{on,tot,share:tot?on/tot:0};}
@@ -2289,13 +2324,13 @@ async function vxPick(file){vxHalt();VX.ab=null;VX.buf={};VX.pos=0;VX.dur=0;$('#
  catch(e){$('#vxLbl').textContent=file.name;say('이 파일에서 소리를 읽지 못했습니다. MP4·MP3·WAV 형식으로 바꿔 보세요.',1);}}
 async function vxRun(){if(!VX.ab||VX.busy||!$('#vxAgree').checked)return;VX.busy=true;VX.stop=false;vxHalt();VX.buf={};$('#vxGo').disabled=true;$('#vxProg').hidden=false;$('#vxOut').hidden=true;say('');vxProg(0,'갈라내는 모델을 불러오는 중');
  try{const ab=VX.ab,sr=ab.sampleRate,n=Math.min(ab.length,Math.round(IMPMAX*sr)),L=ab.getChannelData(0).subarray(0,n),R=(ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0)).subarray(0,n);
-  const t0=performance.now(),v=await separate([L,R],p=>vxProg(p,`보컬과 반주를 가르는 중 ${Math.round(p*100)}%`),()=>VX.stop,{N:4096,stereo:true});
+  const t0=performance.now(),hq=$('#vxQ').value==='hq',pg=p=>vxProg(p,`보컬과 반주를 가르는 중 ${Math.round(p*100)}%`+(hq&&p>.02&&p<1?` · 남은 시간 약 ${fmtSec((performance.now()-t0)/1000*(1-p)/p)}`:'')),v=hq?await separateMdx([L,R],pg,()=>VX.stop):await separate([L,R],pg,()=>VX.stop,{N:4096,stereo:true});
   const mk=()=>new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr}),voc=mk(),acc=mk();
   [L,R].forEach((x,c)=>{const vc=voc.getChannelData(c),ac=acc.getChannelData(c),vv=v[c];for(let i=0;i<n;i++){vc[i]=vv[i];ac[i]=x[i]-vv[i];}});
   /* is anybody singing? (the test listens at half the rate) */
   const half=a=>{const y=new Float32Array(n>>1);for(let i=0;i<y.length;i++)y[i]=.5*(a[0][2*i]+a[1][2*i]);return y;},vs=vocalShare(half(v),half([L,R]));
   VX.buf={voc,acc,mix:ab};VX.dur=n/sr;VX.pos=0;$('#vxOut').hidden=false;vxUi();
-  $('#vxNote').textContent=(vs.share<.2?'노래가 거의 들리지 않는 곡입니다. 보컬 쪽에는 소리가 조금만 남습니다. ':'')+`가르는 데 ${Math.round((performance.now()-t0)/1000)}초 걸렸습니다. 보컬은 약 11kHz까지 담기고, 반주가 조금 묻어날 수 있습니다.`;}
+  $('#vxNote').textContent=(vs.share<.2?'노래가 거의 들리지 않는 곡입니다. 보컬 쪽에는 소리가 조금만 남습니다. ':'')+`가르는 데 ${fmtSec((performance.now()-t0)/1000)} 걸렸습니다. 보컬은 약 ${hq?15:11}kHz까지 담기고, 반주가 조금 묻어날 수 있습니다.`+(hq&&!self.crossOriginIsolated&&navigator.serviceWorker&&navigator.serviceWorker.controller?' 이 페이지를 한 번 새로고침하면 프로세서 코어를 여러 개 써서 더 빨라집니다.':'');}
  catch(e){const st=e&&e.message==='stopped';say(st?'가르기를 멈췄습니다.':'보컬을 가르지 못했습니다. 모델을 불러오지 못했거나 메모리가 모자랍니다. 새로고침한 뒤 다시 해 보세요.',!st);}
  finally{VX.busy=false;$('#vxProg').hidden=true;vxGate();}}
 function wavBlob16(ab){const n=ab.length,ch=Math.min(2,ab.numberOfChannels),sr=ab.sampleRate,buf=new ArrayBuffer(44+n*ch*2),dv=new DataView(buf),W=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
@@ -2329,11 +2364,17 @@ async function analyzeMedia(){
   const an=pcm.slice();if(pk<.9){const k=.9/pk;for(let i=0;i<an.length;i++)an[i]*=k;}
   /* a sung piece: hear the voice and the band separately */
   IMP.vraw=null;let voc=null,sung=null,sepNote='';
-  if($('#impSep').checked){try{setProg(.01,'노래와 반주를 가르는 모델을 불러오는 중');voc=await separate([cl,cr],p=>setProg(.02+p*.1,`노래와 반주를 가르는 중 ${Math.round(p*100)}%`),()=>IMP.stop);const vs=vocalShare(voc,pcm);sung=vs.share>=.2&&vs.on>=4;if(!sung)voc=null;}
-   catch(e){if(e&&e.message==='stopped')throw e;voc=null;sung=null;sepNote=' 노래를 가르는 모델을 불러오지 못해 이번에는 한꺼번에 들었습니다.';}}
+  let band=null;
+  if($('#impSep').checked){const pg=p=>setProg(.02+p*.1,`노래와 반주를 가르는 중 ${Math.round(p*100)}%`),stp=()=>IMP.stop;setProg(.01,'노래와 반주를 가르는 모델을 불러오는 중');
+   /* the strong separator works on the recording at its own rate; both stems then go to the note model's rate */
+   if($('#impSepQ').value==='hq'){try{const sr=ab.sampleRate,a0=Math.round(from*sr),n44=Math.min(ab.length-a0,Math.round(dur*sr)),L=ab.getChannelData(0).subarray(a0,a0+n44),R=(ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0)).subarray(a0,a0+n44);
+     const v=await separateMdx([L,R],pg,stp),vm=v[0],bm=v[1];for(let i=0;i<n44;i++){const s=.5*(v[0][i]+v[1][i]);bm[i]=.5*(L[i]+R[i])-s;vm[i]=s;}voc=await toRate(vm,sr,22050,pcm.length);band=await toRate(bm,sr,22050,pcm.length);}
+    catch(e){if(e&&e.message==='stopped')throw e;voc=band=null;sepNote=' 고품질 모델을 쓰지 못해 빠른 방식으로 갈랐습니다.';}}
+   if(!voc){try{voc=await separate([cl,cr],pg,stp);}catch(e){if(e&&e.message==='stopped')throw e;voc=null;sung=null;sepNote=' 노래를 가르는 모델을 불러오지 못해 이번에는 한꺼번에 들었습니다.';}}
+   if(voc){const vs=vocalShare(voc,pcm);sung=vs.share>=.2&&vs.on>=4;if(!sung)voc=band=null;}}
   const norm=x=>{let m=0;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]);if(v>m)m=v;}if(m>1e-4&&m<.9){const k=.9/m;for(let i=0;i<x.length;i++)x[i]*=k;}return x;};/* in place: the stems are not needed again at their own level */
   setProg(.13,'음 인식 모델을 불러오는 중');
-  if(voc){const band=new Float32Array(pcm.length);for(let i=0;i<band.length;i++)band[i]=pcm[i]-voc[i];await modelNotes(norm(band),(p,t)=>setProg(.14+p*.34,`반주: ${t} ${Math.round(p*100)}%`),()=>IMP.stop);
+  if(voc){if(!band){band=new Float32Array(pcm.length);for(let i=0;i<band.length;i++)band[i]=pcm[i]-voc[i];}await modelNotes(norm(band),(p,t)=>setProg(.14+p*.34,`반주: ${t} ${Math.round(p*100)}%`),()=>IMP.stop);
    IMP.vraw=await voiceNotes(norm(voc),(p,t)=>setProg(.48+p*.29,`${t} ${Math.round(p*100)}%`),()=>IMP.stop);if(!IMP.vraw.length){IMP.vraw=null;sung=false;}}
   else await modelNotes(an,(p,t)=>setProg(.14+p*.63,`${t} ${Math.round(p*100)}%`),()=>IMP.stop);
   if(!IMP.raw.length&&!IMP.vraw)throw new Error('받아 적을 음을 찾지 못했습니다');
@@ -2484,6 +2525,7 @@ function init(data){
  $('#impMedia').addEventListener('change',e=>pickMedia(e.target.files[0]||null));
  try{$('#vxAgree').checked=localStorage.getItem('akbo-vx-agree')==='1';}catch(e){}
  $('#vxAgree').addEventListener('change',()=>{try{localStorage.setItem('akbo-vx-agree',$('#vxAgree').checked?'1':'0');}catch(e){}vxGate();if($('#vxAgree').checked)say('');});
+ $('#vxQ').value=sepQ('vx');$('#impSepQ').value=sepQ('imp');const setQ=(k,v)=>{try{localStorage.setItem('akbo-sepq-'+k,v);}catch(e){}};$('#vxQ').addEventListener('change',e=>setQ('vx',e.target.value));$('#impSepQ').addEventListener('change',e=>setQ('imp',e.target.value));
  $('#vxFile').addEventListener('change',e=>vxPick(e.target.files[0]||null));$('#vxGo').addEventListener('click',vxRun);$('#vxStop').addEventListener('click',()=>{VX.stop=true;});
  $('#vxOut').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.vxrow').dataset.k,a=b.dataset.act;if(a==='play'){if(VX.k===k)vxHalt();else vxPlay(k);}else vxSave(k,a,b);});
  $('#vxSeek').addEventListener('input',()=>{VX.seeking=true;const d=VX.dur||0;$('#vxTime').textContent=`${fmtSec(+$('#vxSeek').value/1000*d)} / ${fmtSec(d)}`;});
