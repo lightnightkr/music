@@ -19,5 +19,14 @@
 
 MIT 라이선스 전문과 출처는 [LICENSE-SCNet.txt](LICENSE-SCNet.txt)에 있습니다.
 
+## 사용한 악기 소리
+
+| 쓰는 곳 | 소리 · 파일 | 출처 | 라이선스 |
+|---|---|---|---|
+| 악기 소리 전반 | FluidR3_GM · `sounds/*.json` | Copyright (c) 2000-2002, 2008, 2013 Frank Wen · MP3 변환 Benjamin Gleitzman | MIT · CC BY 3.0 |
+| 현악기의 짧은 음(스피카토), "바이올린 합주" | VSCO 2 Community Edition · `sounds/q_*.json`, `sounds/vlns.json` | Versilian Studios · 녹음 Sam Gossner, Simon Dalzell | CC0 1.0 |
+
+- VSCO 2 CE 저장소: https://github.com/sgossner/VSCO-2-CE
+
 그 밖에 쓰인 라이브러리·모델·악기 소리의 저작권 표시와 라이선스 전문은
 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)에 있습니다.
