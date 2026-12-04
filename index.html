@@ -109,6 +109,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .drop{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line);border-radius:14px;min-height:96px;padding:14px;background:var(--bg);font-weight:600;cursor:pointer}
 .drop:hover{border-color:var(--accent)}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.vxwrap{max-width:760px}
+.vx{display:grid}
+.vxbar{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
+.vxbar span{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);white-space:nowrap}
+.vxrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.vxrow b{flex:1 1 7em;min-width:0}
+.vx .note{padding-top:10px;border-top:1px solid var(--line)}
 .prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px;color:var(--mute)}
 .pbar{grid-column:1/-1;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
 .pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -214,6 +221,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button role="tab" id="tab-auto" data-mode="auto" aria-selected="true">자동 생성</button>
     <button role="tab" id="tab-edit" data-mode="edit" aria-selected="false">직접 편집</button>
     <button role="tab" id="tab-import" data-mode="import" aria-selected="false">가져오기</button>
+    <button role="tab" id="tab-vocal" data-mode="vocal" aria-selected="false">보컬 꺼내기</button>
   </div>
   <div class="tp">
     <button id="play" class="play" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>재생</span></button>
@@ -360,7 +368,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="tabcap"><button class="btn" id="tabRec" type="button"><i class="recdot" aria-hidden="true"></i><span>다른 탭 소리 녹음하기</span></button><span class="tablvl" id="tabLvl" hidden><i></i></span><span class="note" id="tabRecT">링크로 보는 영상은 다른 탭에서 재생하고, 그 탭 소리를 녹음해 받아 적습니다.</span></div>
         <div class="fields">
           <label class="f"><span>시작 지점(초)</span><input type="number" id="impFrom" min="0" value="0" inputmode="decimal"></label>
-          <label class="f"><span>분석 길이(초, 최대 240)</span><input type="number" id="impLen" min="5" max="240" value="90" inputmode="numeric"></label>
+          <label class="f"><span>분석 길이(초, 최대 900 = 15분)</span><input type="number" id="impLen" min="5" max="900" value="90" inputmode="numeric"></label>
         </div>
         <label class="check wide"><input type="checkbox" id="impSep" checked> 노래(보컬)를 반주와 갈라서 받아 적기 · 노래가 있는 곡의 멜로디가 훨씬 정확해지고 시간은 두 배쯤 걸립니다. 처음 한 번 모델 약 70MB를 받습니다.</label>
         <div class="btns"><button class="btn" id="impPreview" type="button" disabled>구간 들어 보기</button><button class="btn primary" id="impGo" type="button" disabled>받아 적기 시작</button></div>
@@ -407,6 +415,28 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <button class="btn primary" id="impApply" type="button">편집기로 보내기</button>
       </div>
+    </div>
+  </section>
+
+  <section id="view-vocal" role="tabpanel" aria-labelledby="tab-vocal" hidden>
+    <div class="vxwrap">
+      <article class="card">
+        <h2>보컬 꺼내기</h2>
+        <p>노래가 든 영상·음원에서 목소리와 반주(MR)를 갈라 따로 듣고 저장합니다. 악보는 만들지 않습니다. 소리는 이 기기 안에서만 처리하고, 처음 한 번 모델 약 70MB를 받습니다. 한 번에 15분까지 가릅니다.</p>
+        <p class="note">꺼낸 소리는 원래 음반의 소리 그대로입니다. 혼자 듣거나 연습하는 데만 쓰세요. 수익이 없어도 인터넷에 올리거나 남에게 나눠 주려면 권리자의 허락이 필요합니다.</p>
+        <label class="check wide"><input type="checkbox" id="vxAgree"> 꺼낸 소리를 개인 감상·연습에만 쓰고, 권리자의 허락 없이 올리거나 나누지 않겠습니다.</label>
+        <label class="drop"><input type="file" id="vxFile" accept="video/*,audio/*,.mp4,.mov,.m4a,.mp3,.wav,.ogg,.webm,.aac,.flac"><span id="vxLbl">영상이나 음원 파일 고르기</span></label>
+        <div class="btns"><button class="btn primary" id="vxGo" type="button" disabled>보컬과 반주 가르기</button></div>
+        <div class="prog" id="vxProg" hidden><div class="pbar"><i id="vxBar"></i></div><span id="vxProgT">준비 중</span><button class="btn" id="vxStop" type="button">중지</button></div>
+        <div class="vx" id="vxOut" hidden>
+          <div class="vxbar"><input type="range" id="vxSeek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="vxTime">0:00 / 0:00</span></div>
+          <div class="vxrow" data-k="voc"><b>보컬</b><button class="btn primary" type="button" data-act="play">재생</button><button class="btn" type="button" data-act="mp3">MP3 저장</button><button class="btn" type="button" data-act="wav">WAV 저장</button></div>
+          <div class="vxrow" data-k="acc"><b>반주 (MR)</b><button class="btn primary" type="button" data-act="play">재생</button><button class="btn" type="button" data-act="mp3">MP3 저장</button><button class="btn" type="button" data-act="wav">WAV 저장</button></div>
+          <div class="vxrow" data-k="mix"><b>원곡</b><button class="btn" type="button" data-act="play">재생</button></div>
+          <p class="note" id="vxNote"></p>
+        </div>
+        <div class="msg" id="vxMsg" role="status" aria-live="polite"></div>
+      </article>
     </div>
   </section>
 </main>
@@ -465,7 +495,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 {
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const TPQ=12,MAXBARS=1000;
+const TPQ=12,MAXBARS=1000,IMPMAX=900;/* longest stretch of a recording taken down at once, in seconds */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(n,m)=>((n%m)+m)%m;
 const newId=()=>Math.random().toString(36).slice(2,9);
 const cleanId=s=>(typeof s==='string'&&/^[a-z0-9]{1,12}$/.test(s))?s:newId();
@@ -1132,7 +1162,7 @@ function loadState(data){
    if(d.cfg&&GENRES[d.cfg.genre]){const c=d.cfg;Object.assign(s.cfg,{genre:c.genre,key:normKey(c.key),beats:[2,3,4,6].includes(+c.beats)?+c.beats:4,form:FORMS[c.form]?c.form:({8:'p8',16:'p16',24:'p24',32:'aaba'})[+c.bars]||GENRES[c.genre].form,tempo:clamp(+c.tempo||100,40,220),build:c.build!==false,seed:(+c.seed|0)||2026,energy:clamp(+c.energy|0,-1,1),complex:c.complex==null?1:clamp(+c.complex|0,0,2),mod:!!c.mod,rit:c.rit!==false,sMel:+c.sMel|0,sHar:+c.sHar|0,sRhy:+c.sRhy|0});
     s.cfg.lineup=(Array.isArray(c.lineup)?c.lineup:[]).filter(l=>l&&INST[l.inst]).slice(0,16).map(l=>({uid:cleanId(l.uid),inst:l.inst,role:rolesFor(l.inst).includes(l.role)?l.role:rolesFor(l.inst)[0],on:l.on!==false,vol:clamp(+l.vol||0,-24,6),pan:clamp(+l.pan||0,-1,1),solo:!!l.solo}));if(!s.cfg.lineup.length)s.cfg.lineup=lineupOf(s.cfg.genre);}
    s.man=sanitizeSong(d.man);}}catch(e){}
- if(!['auto','edit','import'].includes(s.mode))s.mode='auto';
+ if(!['auto','edit','import','vocal'].includes(s.mode))s.mode='auto';
  if(!s.man||!s.man.tracks.length)s.man=odeToJoy();
  s.dur=[3,6,9,12,18,24,36,48,4,8].includes(+s.dur)?+s.dur:12;s.dyn=clamp(+s.dyn||3,0,5);s.snap=[3,6,4,'beat'].includes(s.snap)?s.snap:[3,6,4].includes(+s.snap)?+s.snap:6;s.zoom=clamp(+s.zoom||20,10,40);
  s.snd=s.snd==='synth'?'synth':'sample';s.kbOct=clamp(+s.kbOct||4,0,8);s.voice=+s.voice===2?2:1;if(typeof s.view!=='string')s.view='concert';s.pdfEng=s.pdfEng==='fast'?'fast':'fine';
@@ -1142,7 +1172,7 @@ let saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(state));}catch(e){}},400);}
 let autoSong=null,IMPSONG=null;
 const cur=()=>state.mode==='auto'?autoSong:state.mode==='import'&&IMPSONG?IMPSONG:state.man;
-const say=(t,err)=>{const m=$('#msg');m.textContent=t||'';m.classList.toggle('err',!!err);};
+const say=(t,err)=>{const m=$(state.mode==='vocal'?'#vxMsg':'#msg');m.textContent=t||'';m.classList.toggle('err',!!err);};
 
 /* ---------- colours ---------- */
 let CC=null;
@@ -1260,6 +1290,7 @@ function metroClick(){const bus=audioBus();if(!bus.metro){bus.metro=new Tone.Syn
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 const PB={on:false,loading:false,st:0,s0:0,seg:null,len:0,L:48,start:0,raf:0,tick:-1,orig:null};
 async function play(){
+ if(state.mode==='vocal'){if(VX.k)vxHalt();else if(VX.buf.voc)vxPlay('voc');return;}
  if(PB.loading)return;if(PB.on){stop();return;}
  if(!window.Tone){say('소리 라이브러리를 불러오지 못해 재생할 수 없습니다.',1);return;}
  try{await Tone.start();}catch(e){}
@@ -1782,11 +1813,12 @@ function syncEditUI(){const s=state.man;fixTrip();$('#eKey').value=s.key;$('#eTS
  $$('#durs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===state.dur?'true':'false'));$('#dyn').value=state.dyn;
  $('#snap').innerHTML=[[3,'16분'],[6,'8분'],[tripT(s.ts),tripLabel(s.ts)],['beat','한 박']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('#snap').value=String(state.snap);$('#voice').value=String(state.voice);$('#opFrom').max=$('#opTo').max=s.bars;$('#cBar').max=s.bars;}
 function setMode(m){if(PB.on)stop();state.mode=m;PB.start=0;try{syncTransportUI();}catch(e){}$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m?'true':'false'));
- $('#view-auto').hidden=m!=='auto';$('#view-edit').hidden=m!=='edit';$('#view-import').hidden=m!=='import';
+ $('#view-auto').hidden=m!=='auto';$('#view-edit').hidden=m!=='edit';$('#view-import').hidden=m!=='import';$('#view-vocal').hidden=m!=='vocal';
+ $('.scoreband').hidden=$('.tp').hidden=m==='vocal';if(m!=='vocal')vxHalt();/* the vocal tab is sound only: no score, no transport */
  if(m==='auto'){drawMap($('#map'),autoSong);movePlayhead();}
  if(m==='edit'){syncEditUI();renderTracks();renderChanges();renderChords();sizeRoll();centerRoll();drawRoll();}
  if(m==='import'&&IMPSONG)drawMap($('#impMap'),IMPSONG);
- posLabel();scheduleScore();save();}
+ posLabel();if(m!=='vocal')scheduleScore();save();}
 
 /* ---------- import: shared ---------- */
 function allocVoices(notes){const groups=new Map();notes.forEach(n=>{const k=n.t+':'+n.d;if(!groups.has(k))groups.set(k,{t:n.t,d:n.d,p:[],v:n.v??.68});groups.get(k).p.push(n.p);});
@@ -2155,7 +2187,7 @@ function importGrid(){const o=IMP.o,ts=parseTS(o.ts),B=beatT(ts),bpb=beatsPerBar
  if(o.nudge)bt=bt.map(t=>t+o.nudge/1000);
  return{bt,base,B,bpb,ts};}
 function buildImport(){const o=IMP.o;if(!IMP.raw)return null;const ns=cleanNotes(longNotes(),o.thr);if(!ns.length&&o.split!=='smart')return null;
- const G=importGrid(),bt=G.bt,B=G.B,bpb=G.bpb,ts=G.ts,L=barT(ts),dur=IMP.seg?IMP.seg.length/22050:bt[bt.length-1],first=Math.min(ns.length?ns[0].s:Infinity,...(ns.length?[]:IMP.raw.map(n=>n.startTimeSeconds)),...(IMP.vraw&&o.split==='smart'?[IMP.vraw.reduce((m,n)=>Math.min(m,n.startTimeSeconds),Infinity)]:[]),IMP.seg?IMP.seg.length/22050:1e9);
+ const G=importGrid(),bt=G.bt,B=G.B,bpb=G.bpb,ts=G.ts,L=barT(ts),dur=IMP.seg?IMP.seg.length/22050:bt[bt.length-1],first=Math.min(ns.length?ns[0].s:IMP.raw.reduce((m,n)=>Math.min(m,n.startTimeSeconds),Infinity),...(IMP.vraw&&o.split==='smart'?[IMP.vraw.reduce((m,n)=>Math.min(m,n.startTimeSeconds),Infinity)]:[]),IMP.seg?IMP.seg.length/22050:1e9);
  /* bar 1 starts on the chosen first beat at or just before the first note */
  let k0=G.base+mod(o.down,bpb);while(k0-bpb>=0&&bt[k0]>first+.05)k0-=bpb;while(k0+bpb<bt.length-1&&bt[k0+bpb]<=first+.05)k0+=bpb;
  const sw=o.swing&&B===12?clamp(o.swing,.55,.75):0,warp=f=>sw?(f<sw?f/sw*.5:.5+(f-sw)/(1-sw)*.5):f,nb=bt.length;
@@ -2181,10 +2213,10 @@ function setProg(p,t){$('#impBar').style.width=Math.round(p*100)+'%';$('#impProg
 async function decodeMedia(file){const buf=await file.arrayBuffer(),ctx=new OfflineAudioContext(1,1,44100);return ctx.decodeAudioData(buf);}
 async function pickMedia(file){MEDIA=null;IMP.raw=null;$('#impGo').disabled=$('#impPreview').disabled=true;if(!file){$('#impMediaLbl').textContent='영상이나 음원 파일 고르기';return;}
  $('#impMediaLbl').textContent=file.name+' · 소리를 꺼내는 중…';
- try{const ab=await decodeMedia(file);MEDIA={ab,name:file.name};const m=Math.floor(ab.duration/60),s=Math.round(ab.duration%60);$('#impMediaLbl').textContent=`${file.name} · ${m}분 ${s}초`;$('#impGo').disabled=$('#impPreview').disabled=false;$('#impLen').value=Math.min(240,Math.ceil(ab.duration));}
+ try{const ab=await decodeMedia(file);MEDIA={ab,name:file.name};const m=Math.floor(ab.duration/60),s=Math.round(ab.duration%60);$('#impMediaLbl').textContent=`${file.name} · ${m}분 ${s}초`;$('#impGo').disabled=$('#impPreview').disabled=false;$('#impLen').value=Math.min(IMPMAX,Math.ceil(ab.duration));}
  catch(e){$('#impMediaLbl').textContent=file.name;say('이 파일에서 소리를 읽지 못했습니다. MP4·MP3·WAV 형식으로 바꿔 보세요.',1);}}
 async function previewSeg(){const b=$('#impPreview');if(PREV){try{PREV.stop();}catch(e){}PREV=null;b.textContent='구간 들어 보기';return;}if(!MEDIA||!window.Tone)return;if(PB.on)stop();try{await Tone.start();}catch(e){}
- const from=clamp(+$('#impFrom').value||0,0,MEDIA.ab.duration-.5),len=Math.min(clamp(+$('#impLen').value||90,5,240),MEDIA.ab.duration-from);
+ const from=clamp(+$('#impFrom').value||0,0,MEDIA.ab.duration-.5),len=Math.min(clamp(+$('#impLen').value||90,5,IMPMAX),MEDIA.ab.duration-from);
  const src=new Tone.ToneBufferSource(MEDIA.ab).toDestination();src.onended=()=>{if(PREV===src){PREV=null;b.textContent='구간 들어 보기';}try{src.dispose();}catch(e){}};src.start(Tone.now()+.05,from,len);PREV=src;b.textContent='듣기 멈추기';}
 /* how far the recording is from standard pitch, in cents (the note model's contour has three bins per semitone, centred near -25, +8 and +42 cents) */
 function tuningCents(out){const e=[0,0,0],F=out.frames,C=out.contours;for(let i=0;i<F.length;i+=2){const f=F[i],c=C[i];for(let k=0;k<88;k++)if(f[k]>.4){e[0]+=c[3*k];e[1]+=c[3*k+1];e[2]+=c[3*k+2];}}
@@ -2210,22 +2242,60 @@ function makeFFT(N){const bits=Math.round(Math.log2(N)),rev=new Uint32Array(N),c
  return(re,im,inv)=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
   for(let len=2;len<=N;len<<=1){const h=len>>1,st=N/len;for(let i=0;i<N;i+=len)for(let k=0;k<h;k++){const wr=cs[k*st],wi=inv?sn[k*st]:-sn[k*st],a=i+k,b=a+h,xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;}}
   if(inv){const k=1/N;for(let i=0;i<N;i++){re[i]*=k;im[i]*=k;}}};}
-/* ch: [left,right] at 22.05 kHz -> the voice alone (mono). Works through the piece twelve seconds at a time. */
-async function separate(ch,prog,stop){const{N,H,F,T}=SEP,M=await sepLoad(),n=ch[0].length,nfr=1+Math.floor((n+N)/H),ns=Math.ceil(nfr/T),fft=makeFFT(N),win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
- const out=new Float32Array(n+2*N+H),re=new Float32Array(N),im=new Float32Array(N),RE=[new Float32Array(T*F),new Float32Array(T*F)],IM=[new Float32Array(T*F),new Float32Array(T*F)];
+/* ch: [left,right] -> the voice alone. For the note model: 22.05 kHz in, mono out. For listening (opt {N:4096,stereo:true}): 44.1 kHz in, stereo out.
+   Works through the piece twelve seconds at a time. */
+async function separate(ch,prog,stop,opt){const N=opt&&opt.N||SEP.N,H=N/4,{F,T}=SEP,sc=4096/N,st=!!(opt&&opt.stereo),M=await sepLoad(),n=ch[0].length,nfr=1+Math.floor((n+N)/H),ns=Math.ceil(nfr/T),fft=makeFFT(N),win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ const out0=new Float32Array(n+2*N+H),outs=[out0,st?new Float32Array(n+2*N+H):out0],re=new Float32Array(N),im=new Float32Array(N),RE=[new Float32Array(T*F),new Float32Array(T*F)],IM=[new Float32Array(T*F),new Float32Array(T*F)];
  for(let s=0;s<ns;s++){if(stop())throw new Error('stopped');const f0=s*T,f1=Math.min(nfr,f0+T),inp=new Float32Array(2*T*F);
-  for(let c=0;c<2;c++){const x=ch[c];for(let f=f0;f<f1;f++){const o=f*H-N;for(let i=0;i<N;i++){const j=o+i;re[i]=j>=0&&j<n?x[j]*win[i]:0;im[i]=0;}fft(re,im,false);const b=(f-f0)*F,q=c*T*F+b;for(let k=0;k<F;k++){RE[c][b+k]=re[k];IM[c][b+k]=im[k];inp[q+k]=2*Math.hypot(re[k],im[k]);}}}
+  for(let c=0;c<2;c++){const x=ch[c];for(let f=f0;f<f1;f++){const o=f*H-N;for(let i=0;i<N;i++){const j=o+i;re[i]=j>=0&&j<n?x[j]*win[i]:0;im[i]=0;}fft(re,im,false);const b=(f-f0)*F,q=c*T*F+b;for(let k=0;k<F;k++){RE[c][b+k]=re[k];IM[c][b+k]=im[k];inp[q+k]=sc*Math.hypot(re[k],im[k]);}}}
   const t=new M.O.Tensor('float32',inp,[2,1,T,F]),v=(await M.v.run({x:t})).y.data;await new Promise(r=>setTimeout(r,0));const a=(await M.a.run({x:t})).y.data;
   for(let c=0;c<2;c++)for(let f=f0;f<f1;f++){const b=(f-f0)*F,q=c*T*F+b;re.fill(0);im.fill(0);for(let k=0;k<F;k++){const vv=v[q+k]*v[q+k],m=(vv+5e-11)/(vv+a[q+k]*a[q+k]+1e-10);re[k]=RE[c][b+k]*m;im[k]=IM[c][b+k]*m;if(k){re[N-k]=re[k];im[N-k]=-im[k];}}
-   fft(re,im,true);const o=f*H;for(let i=0;i<N;i++)out[o+i]+=re[i]*win[i];}
+   fft(re,im,true);const o=f*H,dst=outs[c];for(let i=0;i<N;i++)dst[o+i]+=re[i]*win[i];}
   prog((s+1)/ns);await new Promise(r=>setTimeout(r,0));}
- const voc=new Float32Array(n);for(let i=0;i<n;i++)voc[i]=out[N+i]/3;return voc;}
+ if(st)return outs.map(x=>{const v=x.subarray(N,N+n);for(let i=0;i<n;i++)v[i]/=1.5;return v;});
+ const voc=new Float32Array(n);for(let i=0;i<n;i++)voc[i]=out0[N+i]/3;return voc;}
 /* is somebody singing? share of the one-second stretches in which the voice stem carries a good part of the sound */
 function vocalShare(voc,mix){const W=22050,rms=(x,a)=>{let s=0;const b=Math.min(x.length,a+W);for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/Math.max(1,b-a));};let top=0;const rm=[],rv=[];for(let a=0;a+W/2<mix.length;a+=W){rm.push(rms(mix,a));rv.push(rms(voc,a));top=Math.max(top,rm[rm.length-1]);}
  let on=0,tot=0;rm.forEach((m,i)=>{if(m<.05*top)return;tot++;if(rv[i]>=.4*m)on++;});return{on,tot,share:tot?on/tot:0};}
 /* the note model on the voice stem, in step with the tuning correction found for the accompaniment */
 async function voiceNotes(an,prog,stop){const model=await MODELP,rate=IMP.rate||1;let x=an;if(rate!==1){const n2=Math.floor((an.length-1)/rate);x=new Float32Array(n2);for(let i=0;i<n2;i++){const p=i*rate,j=Math.floor(p),f=p-j;x[i]=an[j]*(1-f)+an[j+1]*f;}}
  const out=await Transcriber.evaluate(model,x,p=>prog(p,'노래 선율을 받아 적는 중'),stop),ns=Transcriber.notes(out,{onset:.5,frame:.3,minLen:8});ns.forEach(n=>{n.startTimeSeconds=Math.max(0,n.startTimeSeconds*rate-NOTE_LAG);n.durationSeconds*=rate;});out.frames=out.onsets=out.contours=null;return ns;}
+/* ---------- vocals: the voice and the backing track as sound, no score ---------- */
+const VX={ab:null,name:'',buf:{},dur:0,pos:0,stop:false,busy:false,ac:null,src:null,k:null,t0:0,off:0,timer:0,seeking:false};
+const vxGate=()=>{$('#vxGo').disabled=!VX.ab||VX.busy||!$('#vxAgree').checked;};/* the notice has to be accepted before anything is separated */
+const vxProg=(p,t)=>{$('#vxBar').style.width=Math.round(p*100)+'%';$('#vxProgT').textContent=t;};
+const vxNow=()=>VX.k&&VX.ac?Math.min(VX.dur,VX.off+(VX.ac.currentTime-VX.t0)):VX.pos;
+function vxUi(){const t=vxNow(),d=VX.dur||0;$$('#vxOut .vxrow').forEach(r=>{r.querySelector('[data-act=play]').textContent=VX.k===r.dataset.k?'정지':'재생';});if(!VX.seeking)$('#vxSeek').value=d?Math.round(t/d*1000):0;if(!VX.seeking)$('#vxTime').textContent=`${fmtSec(t)} / ${fmtSec(d)}`;}
+function vxHalt(){const s=VX.src;if(s){VX.pos=vxNow();VX.src=null;try{s.onended=null;s.stop();}catch(e){}}VX.k=null;clearInterval(VX.timer);vxUi();}
+/* the three sounds share one position, so switching between them mid-song compares the same spot */
+function vxPlay(k,from){const b=VX.buf[k];if(!b)return;if(PB.on)stop();vxHalt();VX.ac=VX.ac||new (window.AudioContext||window.webkitAudioContext)();try{VX.ac.resume();}catch(e){}
+ const off=clamp(from!=null?from:VX.pos>=VX.dur-.05?0:VX.pos,0,Math.max(0,VX.dur-.05)),s=VX.ac.createBufferSource();s.buffer=b;s.connect(VX.ac.destination);
+ s.onended=()=>{if(VX.src!==s)return;VX.src=null;VX.k=null;VX.pos=0;clearInterval(VX.timer);vxUi();};
+ s.start(0,off,Math.max(0,VX.dur-off));VX.src=s;VX.k=k;VX.off=off;VX.t0=VX.ac.currentTime;VX.timer=setInterval(vxUi,200);vxUi();}
+async function vxPick(file){vxHalt();VX.ab=null;VX.buf={};VX.pos=0;VX.dur=0;$('#vxOut').hidden=true;$('#vxGo').disabled=true;say('');if(!file){$('#vxLbl').textContent='영상이나 음원 파일 고르기';return;}
+ $('#vxLbl').textContent=file.name+' · 소리를 꺼내는 중…';
+ try{const ab=await decodeMedia(file);VX.ab=ab;VX.name=file.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|#&'%]/g,'').trim().slice(0,60)||'노래';const m=Math.floor(ab.duration/60),s=Math.round(ab.duration%60);
+  $('#vxLbl').textContent=`${file.name} · ${m}분 ${s}초`+(ab.duration>IMPMAX+1?` · 앞 ${IMPMAX/60}분만 가릅니다`:'');vxGate();if(!$('#vxAgree').checked)say('위의 안내에 동의하면 가를 수 있습니다.');}
+ catch(e){$('#vxLbl').textContent=file.name;say('이 파일에서 소리를 읽지 못했습니다. MP4·MP3·WAV 형식으로 바꿔 보세요.',1);}}
+async function vxRun(){if(!VX.ab||VX.busy||!$('#vxAgree').checked)return;VX.busy=true;VX.stop=false;vxHalt();VX.buf={};$('#vxGo').disabled=true;$('#vxProg').hidden=false;$('#vxOut').hidden=true;say('');vxProg(0,'갈라내는 모델을 불러오는 중');
+ try{const ab=VX.ab,sr=ab.sampleRate,n=Math.min(ab.length,Math.round(IMPMAX*sr)),L=ab.getChannelData(0).subarray(0,n),R=(ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0)).subarray(0,n);
+  const t0=performance.now(),v=await separate([L,R],p=>vxProg(p,`보컬과 반주를 가르는 중 ${Math.round(p*100)}%`),()=>VX.stop,{N:4096,stereo:true});
+  const mk=()=>new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr}),voc=mk(),acc=mk();
+  [L,R].forEach((x,c)=>{const vc=voc.getChannelData(c),ac=acc.getChannelData(c),vv=v[c];for(let i=0;i<n;i++){vc[i]=vv[i];ac[i]=x[i]-vv[i];}});
+  /* is anybody singing? (the test listens at half the rate) */
+  const half=a=>{const y=new Float32Array(n>>1);for(let i=0;i<y.length;i++)y[i]=.5*(a[0][2*i]+a[1][2*i]);return y;},vs=vocalShare(half(v),half([L,R]));
+  VX.buf={voc,acc,mix:ab};VX.dur=n/sr;VX.pos=0;$('#vxOut').hidden=false;vxUi();
+  $('#vxNote').textContent=(vs.share<.2?'노래가 거의 들리지 않는 곡입니다. 보컬 쪽에는 소리가 조금만 남습니다. ':'')+`가르는 데 ${Math.round((performance.now()-t0)/1000)}초 걸렸습니다. 보컬은 약 11kHz까지 담기고, 반주가 조금 묻어날 수 있습니다.`;}
+ catch(e){const st=e&&e.message==='stopped';say(st?'가르기를 멈췄습니다.':'보컬을 가르지 못했습니다. 모델을 불러오지 못했거나 메모리가 모자랍니다. 새로고침한 뒤 다시 해 보세요.',!st);}
+ finally{VX.busy=false;$('#vxProg').hidden=true;vxGate();}}
+function wavBlob16(ab){const n=ab.length,ch=Math.min(2,ab.numberOfChannels),sr=ab.sampleRate,buf=new ArrayBuffer(44+n*ch*2),dv=new DataView(buf),W=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+ W(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);W(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,n*ch*2,true);
+ const out=new Int16Array(buf,44),cs=[];for(let c=0;c<ch;c++)cs.push(ab.getChannelData(c));for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const x=Math.max(-1,Math.min(1,cs[c][i]));out[i*ch+c]=x<0?x*32768:x*32767;}return new Blob([buf],{type:'audio/wav'});}
+async function vxSave(k,fmt,btn){const b=VX.buf[k];if(!b||btn.disabled)return;btn.disabled=true;
+ try{const name=VX.name+(k==='voc'?'_보컬':'_반주');let blob,ext;if(fmt==='mp3'){blob=await encodeMp3(b,t=>say(t+'…'));ext='.mp3';}else{say('WAV로 만드는 중…');await new Promise(r=>setTimeout(r,30));blob=wavBlob16(b);ext='.wav';}
+  if(await DLp){await loadLib('jszip');const z=new JSZip();z.file(name+ext,blob);await saveFile(name+'.zip',await z.generateAsync({type:'blob',compression:'STORE'}),'압축 파일로 저장했습니다. 풀어서 들으세요.');}
+  else await saveFile(name+ext,blob,(k==='voc'?'보컬':'반주')+'를 저장했습니다.');}
+ catch(e){say(e&&e.message||'저장하지 못했습니다.',1);}finally{btn.disabled=false;}}
 /* everything after the note model: onset envelopes, beats, meter, swing, key */
 function analyzeFrom(an,pcm){IMP.seg=pcm;IMP.segBuf=null;IMP.bass=null;IMP.pseg=null;
  const ob=onsetBands(an);IMP.D=ob.D;IMP.env=mixEnv(ob.env,IMP.O);
@@ -2243,7 +2313,7 @@ function analyzeFrom(an,pcm){IMP.seg=pcm;IMP.segBuf=null;IMP.bass=null;IMP.pseg=
  return{meter,sw,comp,steady:!!(tb&&tb.steady)};}
 async function analyzeMedia(){
  if(!MEDIA)return;if(PREV)previewSeg();IMP.stop=false;$('#impProg').hidden=false;$('#impGo').disabled=true;setProg(0,'소리를 준비하는 중');say('');
- try{const ab=MEDIA.ab,from=clamp(+$('#impFrom').value||0,0,Math.max(0,ab.duration-1)),len=clamp(+$('#impLen').value||90,5,240),dur=Math.min(len,ab.duration-from);if(dur<1)throw new Error('분석할 구간이 너무 짧습니다');
+ try{const ab=MEDIA.ab,from=clamp(+$('#impFrom').value||0,0,Math.max(0,ab.duration-1)),len=clamp(+$('#impLen').value||90,5,IMPMAX),dur=Math.min(len,ab.duration-from);if(dur<1)throw new Error('분석할 구간이 너무 짧습니다');
   const oc=new OfflineAudioContext(2,Math.ceil(dur*22050),22050),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start(0,from,dur);const r=await oc.startRendering();
   const cl=r.getChannelData(0),cr=r.getChannelData(1),pcm=new Float32Array(cl.length);for(let i=0;i<pcm.length;i++)pcm[i]=.5*(cl[i]+cr[i]);let pk=0;for(let i=0;i<pcm.length;i++)pk=Math.max(pk,Math.abs(pcm[i]));if(pk<1e-4)throw new Error('이 구간에는 소리가 거의 없습니다');
   const an=pcm.slice();if(pk<.9){const k=.9/pk;for(let i=0;i<an.length;i++)an[i]*=k;}
@@ -2251,7 +2321,7 @@ async function analyzeMedia(){
   IMP.vraw=null;let voc=null,sung=null,sepNote='';
   if($('#impSep').checked){try{setProg(.01,'노래와 반주를 가르는 모델을 불러오는 중');voc=await separate([cl,cr],p=>setProg(.02+p*.1,`노래와 반주를 가르는 중 ${Math.round(p*100)}%`),()=>IMP.stop);const vs=vocalShare(voc,pcm);sung=vs.share>=.2&&vs.on>=4;if(!sung)voc=null;}
    catch(e){if(e&&e.message==='stopped')throw e;voc=null;sung=null;sepNote=' 노래를 가르는 모델을 불러오지 못해 이번에는 한꺼번에 들었습니다.';}}
-  const norm=x=>{let m=0;for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]));const y=x.slice();if(m>1e-4&&m<.9){const k=.9/m;for(let i=0;i<y.length;i++)y[i]*=k;}return y;};
+  const norm=x=>{let m=0;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]);if(v>m)m=v;}if(m>1e-4&&m<.9){const k=.9/m;for(let i=0;i<x.length;i++)x[i]*=k;}return x;};/* in place: the stems are not needed again at their own level */
   setProg(.13,'음 인식 모델을 불러오는 중');
   if(voc){const band=new Float32Array(pcm.length);for(let i=0;i<band.length;i++)band[i]=pcm[i]-voc[i];await modelNotes(norm(band),(p,t)=>setProg(.14+p*.34,`반주: ${t} ${Math.round(p*100)}%`),()=>IMP.stop);
    IMP.vraw=await voiceNotes(norm(voc),(p,t)=>setProg(.48+p*.29,`${t} ${Math.round(p*100)}%`),()=>IMP.stop);if(!IMP.vraw.length){IMP.vraw=null;sung=false;}}
@@ -2267,7 +2337,7 @@ async function analyzeMedia(){
  catch(e){$('#impProg').hidden=true;say(e.message==='stopped'?'분석을 멈췄습니다.':(e.message||'분석하지 못했습니다'),e.message!=='stopped');}
  finally{$('#impGo').disabled=!MEDIA;}}
 /* ---------- import: record another tab's sound ---------- */
-const TAB={rec:null,stream:null,chunks:[],t0:0,timer:0,ac:null,an:null,max:240,mime:''};
+const TAB={rec:null,stream:null,chunks:[],t0:0,timer:0,ac:null,an:null,max:IMPMAX,mime:''};
 const fmtSec=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
 const capBlocked=()=>{try{const pp=document.permissionsPolicy||document.featurePolicy;return!!(pp&&pp.allowsFeature&&!pp.allowsFeature('display-capture'));}catch(e){return false;}};
 async function tabRecToggle(){if(TAB.rec){tabRecStop();return;}
@@ -2302,7 +2372,7 @@ async function tabRecDone(){const blob=new Blob(TAB.chunks,{type:TAB.mime});TAB.
  await pickMedia(new File([blob],name,{type:TAB.mime}));if(!MEDIA)return;
  const ch=MEDIA.ab.getChannelData(0),sr=MEDIA.ab.sampleRate;let i0=0;while(i0<ch.length&&Math.abs(ch[i0])<.01)i0++;
  if(i0>=ch.length){$('#tabRecT').textContent='녹음에 소리가 없습니다. 탭 오디오 공유를 켰는지 확인해 주세요.';return;}
- const from=Math.max(0,Math.floor((i0/sr-.25)*10)/10);$('#impFrom').value=from;$('#impLen').value=Math.max(5,Math.min(240,Math.ceil(MEDIA.ab.duration-from)));
+ const from=Math.max(0,Math.floor((i0/sr-.25)*10)/10);$('#impFrom').value=from;$('#impLen').value=Math.max(5,Math.min(IMPMAX,Math.ceil(MEDIA.ab.duration-from)));
  $('#tabRecT').textContent=`${fmtSec(MEDIA.ab.duration)} 녹음했습니다. 소리가 시작되는 ${fmtSec(from)}부터 받아 적습니다.`;analyzeMedia();}
 async function importScoreFiles(files){
  if(!files.length)return;const f=files[0],name=f.name.toLowerCase();say('악보 파일을 읽는 중입니다…');
@@ -2398,6 +2468,12 @@ function init(data){
  $('#chgList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pushUndo();const k=b.dataset.k==='t'?'tchg':'kchg';state.man[k].splice(+b.dataset.i,1);renderChanges();scheduleScore();save();});
  // import
  $('#impMedia').addEventListener('change',e=>pickMedia(e.target.files[0]||null));
+ try{$('#vxAgree').checked=localStorage.getItem('akbo-vx-agree')==='1';}catch(e){}
+ $('#vxAgree').addEventListener('change',()=>{try{localStorage.setItem('akbo-vx-agree',$('#vxAgree').checked?'1':'0');}catch(e){}vxGate();if($('#vxAgree').checked)say('');});
+ $('#vxFile').addEventListener('change',e=>vxPick(e.target.files[0]||null));$('#vxGo').addEventListener('click',vxRun);$('#vxStop').addEventListener('click',()=>{VX.stop=true;});
+ $('#vxOut').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.vxrow').dataset.k,a=b.dataset.act;if(a==='play'){if(VX.k===k)vxHalt();else vxPlay(k);}else vxSave(k,a,b);});
+ $('#vxSeek').addEventListener('input',()=>{VX.seeking=true;const d=VX.dur||0;$('#vxTime').textContent=`${fmtSec(+$('#vxSeek').value/1000*d)} / ${fmtSec(d)}`;});
+ $('#vxSeek').addEventListener('change',()=>{const p=+$('#vxSeek').value/1000*(VX.dur||0);VX.seeking=false;if(VX.k)vxPlay(VX.k,p);else{VX.pos=p;vxUi();}});
  $('#impPreview').addEventListener('click',previewSeg);$('#impGo').addEventListener('click',analyzeMedia);$('#impStop').addEventListener('click',()=>{IMP.stop=true;});
  $('#impScore').addEventListener('change',e=>{importScoreFiles([...e.target.files]);e.target.value='';});
  const iset=(sel,key,num)=>$(sel).addEventListener(sel==='#iThr'||sel==='#iNudge'?'input':'change',e=>{let v=e.target.value;if(num)v=+v;IMP.o[key]=v;if(key==='bpm'){IMP.o.bpm=clamp(Math.round(v*10)/10||120,30,260);IMP.o.fixed=true;$('#iTrack').value='fixed';}if(key==='ts'){IMP.o.down=0;syncImportUI();}refreshImport();});
