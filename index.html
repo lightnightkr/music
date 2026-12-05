@@ -375,7 +375,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="imp">
       <article class="card">
         <h2>영상·음원 → 악보</h2>
-        <p>MP4·MOV·MP3·WAV·M4A 파일의 소리를 듣고 음을 받아 적습니다. 노래가 있으면 노래를 반주에서 갈라 멜로디로 적고, 들린 악기를 알아보고 반주·베이스를 나누며, 드럼은 킥·스네어·하이햇의 반복 패턴으로 추정합니다. 유튜브 같은 링크 영상은 파일 대신 아래 탭 녹음으로 넣을 수 있습니다. 저작권이 있는 곡은 개인 연습용으로만 쓰세요.</p>
+        <p>MP4·MOV·MP3·WAV·M4A 파일의 소리를 듣고 음을 받아 적습니다. 노래가 있으면 노래를 반주에서 갈라 멜로디로 적고, 들린 악기를 알아보고 반주·베이스를 나누며, 드럼은 킥·스네어·탐·크래시를 들린 자리대로 적고 하이햇은 반복 패턴으로 추정합니다. 유튜브 같은 링크 영상은 파일 대신 아래 탭 녹음으로 넣을 수 있습니다. 저작권이 있는 곡은 개인 연습용으로만 쓰세요.</p>
         <label class="drop"><input type="file" id="impMedia" accept="video/*,audio/*,.mp4,.mov,.m4a,.mp3,.wav,.ogg,.webm,.aac,.flac"><span id="impMediaLbl">영상이나 음원 파일 고르기</span></label>
         <div class="tabcap"><button class="btn" id="tabRec" type="button"><i class="recdot" aria-hidden="true"></i><span>다른 탭 소리 녹음하기</span></button><span class="tablvl" id="tabLvl" hidden><i></i></span><span class="note" id="tabRecT">링크로 보는 영상은 다른 탭에서 재생하고, 그 탭 소리를 녹음해 받아 적습니다.</span></div>
         <div class="fields">
@@ -430,7 +430,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <label class="f" id="iAccF"><span>반주 악기</span><select id="iAcc"></select></label>
           <label class="f" id="iBassF"><span>베이스 악기</span><select id="iBass"></select></label>
           <label class="f" id="iOneF" hidden><span>악기</span><select id="iOne"></select></label>
-          <label class="check wide" id="iDrumF"><input type="checkbox" id="iDrums"> 드럼 넣기 · 킥·스네어·하이햇을 반복 패턴 중심으로 추정</label>
+          <label class="check wide" id="iDrumF"><input type="checkbox" id="iDrums"> 드럼 넣기 · 킥·스네어·탐·크래시는 들린 자리대로, 하이햇은 반복 패턴으로 추정</label>
           <label class="f" id="iKitF"><span>드럼 킷</span><select id="iKit"><option value="drums">표준</option><option value="rdrums">록</option><option value="edrums">전자 (808)</option><option value="bdrums">브러시</option></select></label>
           <label class="check wide"><input type="checkbox" id="iChg" checked> 곡 중간의 템포 변화와 조바꿈도 찾아 넣기 · 편집기의 ‘곡 중간 변경’에 들어가고, 거기서 고치거나 지울 수 있습니다</label>
           <label class="check wide"><input type="checkbox" id="iDyn" checked> 마디마다 세기를 원곡에 맞추기 · 여린 곳과 센 곳의 차이를 원곡만큼 살립니다</label>
@@ -1523,9 +1523,10 @@ async function clipToTrack(c){const s=state.man;if(s.tracks.length>=24){say('트
   /* what the recording holds decides how it is written: drums as kick, snare and hi-hat strokes on a drum track, a bass as one low line on a bass instrument */
    await MODELP;let sc=null,kind=hint;if(kind!=='other'&&kind!=='vocals'){try{say('녹음 속 악기를 알아보는 중입니다…');sc=await INSTM.tags(an);}catch(e){sc=null;}if(!kind&&sc)kind=soundKind(sc,an);}
    const seg=tempoMap(s),L=barT(s.ts),total=s.bars*L,put=(inst,role,ns2,msg)=>{pushUndo();const t={uid:newId(),inst,on:true,vol:0,role,ev:eventsFromNotes(ns2,inst)};s.tracks.push(t);state.sel=t.uid;renderTracks();sizeRoll();centerRoll();scheduleScore();save();say(msg);};
-   if(kind==='drums'){const ob=onsetBands(an),hits=drumPattern(ob.D,j=>secAt(seg,j*3)-c.off,Math.floor(total/3),Math.max(1,Math.round(L/3)),beatsPerBar(s.ts),ob.P,true);if(!hits.length)throw new Error('받아 적을 드럼 소리를 찾지 못했습니다');
-    const had=s.tracks.find(t=>INST[t.inst]&&INST[t.inst].drum&&KITS.includes(t.inst)),inst=had?had.inst:'drums';
-    put(inst,'drums',hits.map(h=>({t:h.j*3,d:3,p:h.p,v:clamp((h.p===42?.5:.75)*10**(DYN.k*clamp(h.g||0,-24,12)/20),.12,1)})),`드럼 소리로 듣고 킥·스네어·하이햇 ${hits.length}타를 '${INST[inst].ko}' 트랙으로 넣었습니다. 드럼 종류는 트랙 목록에서 바꿀 수 있습니다.`);return;}
+   if(kind==='drums'){const ob=onsetBands(an),tOf=j=>secAt(seg,j*3)-c.off,nst=Math.floor(total/3);let hits=drumPattern(ob.D,tOf,nst,Math.max(1,Math.round(L/3)),beatsPerBar(s.ts),ob.P,true),dd=null;
+    try{say('드럼을 자세히 듣는 중입니다…');const det=await drumDetail(an,()=>new Promise(r=>setTimeout(r,0)));dd=det?drumStrokes(det):null;hits=drumMerge(hits,dd,tOf,nst);}catch(e){dd=null;}if(!hits.length)throw new Error('받아 적을 드럼 소리를 찾지 못했습니다');
+    const had=s.tracks.find(t=>INST[t.inst]&&INST[t.inst].drum&&KITS.includes(t.inst)),inst=had?had.inst:dd&&KITOF[dd.kit]?KITOF[dd.kit]:'drums',nT=hits.filter(h=>[50,47,43].includes(h.p)).length,nC=hits.filter(h=>h.p===49).length;
+    put(inst,'drums',hits.map(h=>({t:h.j*3,d:3,p:h.p,v:clamp((h.p===42?.5:.75)*10**(DYN.k*clamp(h.g||0,-24,12)/20),.12,1)})),`드럼 소리로 듣고 ${hits.length}타를 '${INST[inst].ko}' 트랙으로 넣었습니다`+(nT||nC?` (탐 ${nT}타 · 크래시 ${nC}타 포함)`:'')+`. 드럼 종류는 트랙 목록에서 바꿀 수 있습니다.`);return;}
    const out=await Transcriber.evaluate(await MODELP,an,p=>say(`녹음을 받아 적는 중입니다… ${Math.round(p*100)}%`),()=>false);
    if(kind==='bass'){const r0=IMP.rate;let bn;IMP.rate=1;try{bn=lineNotes(lineTrack(out.frames,28,55,{thr:.3,hb:-.8,jump:2.5,cs:.6,cv:2.5}),out.frames,out.onsets);}finally{IMP.rate=r0;}
     const Lb=noteLoud(an,bn.map(n=>n.s),bn.map(n=>n.p));bn.forEach((n,i)=>{n.l=isNaN(Lb[i])?null:Lb[i];});bn=audibleNotes(bn,'l');
@@ -2242,6 +2243,76 @@ function onsetBands(x){const N=1024,H=256,SR=22050,bin=f=>Math.round(f/(SR/N)),D
  const D=E.map(v=>{const d=new Float32Array(nF);let mx=-1e9;for(let t=0;t<nF;t++)if(v[t]>mx)mx=v[t];const fl=mx-11.5;for(let t=2;t<nF;t++)d[t]=v[t]>fl?Math.max(0,v[t]-Math.max(v[t-1],v[t-2])):0;return d;}),env=new Float32Array(nF);
  for(let b=0;b<NB;b++){const l=L[b];for(let t=2;t<nF;t++)env[t]+=Math.max(0,l[t]-Math.max(l[t-1],l[t-2]));}
  return{D,env,P:E};}
+/* ---------- drums in detail ----------
+   The drum layer's spectrogram (bands by frames of 23 ms) is written as a sum of the sounds of one of the app's kits, each as it unfolds in time, placed wherever and as strongly as it explains what is heard:
+   V[f][t] = sum over sounds c and their frames k of W_c[f][k] * H_c[t-k], with H >= 0 found by multiplicative updates (KL divergence), W fixed. The kit that explains the layer best is used. A peak of H_c is a stroke of sound c. */
+const DRT={cls:[36,38,37,39,42,46,44,51,49,50,47,43],N:1024,H:512,len:44,it:30,pre:8,ad:8,beta:.6,pool:true,sure:2,t0:-.012,kits:['kit_std','kit_power','kit_e808','kit_brush'],tpl:null};
+const DRB=(()=>{const e=[1];while(e[e.length-1]<511)e.push(Math.min(511,Math.max(e[e.length-1]+1,Math.round(e[e.length-1]*1.19))));return e;})();/* band edges in bins of 21.5 Hz, about a quarter octave wide from 250 Hz up */
+/* x: mono at 22.05 kHz -> band amplitudes, [frame*NB+band] */
+function drumSpec(x){const NB=DRB.length-1,nF=Math.max(0,Math.floor((x.length-DRT.N)/DRT.H)+1),V=new Float32Array(nF*NB);stftPow(x,DRT.N,DRT.H,(t,pw)=>{for(let b=0;b<NB;b++){let s=0;for(let k=DRB[b];k<DRB[b+1];k++)s+=pw[k];V[t*NB+b]=Math.sqrt(s);}});return{V,nF,NB};}
+/* the kits' sounds as templates: each sample from its first frame of sound on, as long as it rings (up to a second), its whole summing to one */
+async function drumTemplates(){if(DRT.tpl)return DRT.tpl;return DRT.tpl=(async()=>{const NB=DRB.length-1,out={};
+ for(const kit of DRT.kits){const set=await loadSampleSet(kit),W=[];
+  for(const p of DRT.cls){const buf=set.map.get(p);if(!buf){W.push(null);continue;}const oc=new OfflineAudioContext(1,Math.ceil((buf.duration+.1)*22050),22050),sn=oc.createBufferSource();sn.buffer=buf;sn.connect(oc.destination);sn.start();const x=(await oc.startRendering()).getChannelData(0),sp=drumSpec(x);
+   const en=new Float32Array(sp.nF);let mx=0;for(let t=0;t<sp.nF;t++){let s=0;for(let b=0;b<NB;b++)s+=sp.V[t*NB+b];en[t]=s;if(s>mx)mx=s;}let a=0;while(a<sp.nF&&en[a]<.1*mx)a++;let z=Math.min(sp.nF,a+DRT.len);while(z>a+2&&en[z-1]<.004*mx)z--;
+   const L=z-a,w=new Float32Array(L*NB);let tot=0;for(let k=0;k<L;k++)for(let b=0;b<NB;b++){const v=sp.V[(a+k)*NB+b];w[k*NB+b]=v;tot+=v;}if(!(tot>0)){W.push(null);continue;}for(let i=0;i<w.length;i++)w[i]/=tot;W.push({p,L,w});}
+  out[kit]=W.filter(Boolean);}
+ return out;})().catch(e=>{DRT.tpl=null;throw e;});}
+/* V explained by the templates W0: -> the activations H (one row per template) and how far the explanation is from V (KL divergence per unit of V).
+   adapt: rounds in which, after the fit, each template moves toward the recording's own sound of it (DRT.beta of the way from ours), each round followed by two more of the fit */
+function drumFit(sp,W0,iters,side,adapt){const{V,nF,NB}=sp,C=W0.length,W=adapt?W0.map(w=>({p:w.p,L:w.L,w:Float32Array.from(w.w)})):W0,H=W.map(()=>new Float32Array(nF)),Lm=new Float32Array(nF*NB),R=new Float32Array(nF*NB);let vs=0;for(let i=0;i<V.length;i++)vs+=V[i];const sc=vs/(nF*C)||1;H.forEach(h=>h.fill(sc));
+ /* side: spectra of the other layers, each frame's bands summing to one; G: how much of each is in the drum layer at each frame */
+ const A=(side||[]).map(s=>{const a=new Float32Array(nF*NB);for(let t=0;t<nF;t++){let m=0;for(let b=0;b<NB;b++)m+=s[t*NB+b]||0;if(m>1e-9)for(let b=0;b<NB;b++)a[t*NB+b]=s[t*NB+b]/m;}return a;}),G=A.map(()=>new Float32Array(nF).fill(sc));
+ /* how much of each template lies inside the piece when it starts at frame t (all of it, except near the end) */
+ let mass;const setMass=()=>{mass=W.map(w=>{const m=new Float32Array(w.L+1);for(let k=0;k<w.L;k++){let s=0;for(let b=0;b<NB;b++)s+=w.w[k*NB+b];m[k+1]=m[k]+s;}return m;});};setMass();
+ const model=()=>{Lm.fill(1e-9);for(let s=0;s<A.length;s++){const a=A[s],g=G[s];for(let t=0;t<nF;t++){const v=g[t];if(v<1e-12)continue;const o=t*NB;for(let b=0;b<NB;b++)Lm[o+b]+=v*a[o+b];}}for(let c=0;c<C;c++){const w=W[c].w,L=W[c].L,h=H[c];for(let t=0;t<nF;t++){const a=h[t];if(a<1e-12)continue;const K=Math.min(L,nF-t);for(let k=0;k<K;k++){const o=(t+k)*NB,q=k*NB;for(let b=0;b<NB;b++)Lm[o+b]+=a*w[q+b];}}}for(let i=0;i<V.length;i++)R[i]=V[i]/Lm[i];};
+ const stepH=()=>{model();
+  for(let s=0;s<A.length;s++){const a=A[s],g=G[s];for(let t=0;t<nF;t++){if(g[t]<1e-12)continue;const o=t*NB;let q=0;for(let b=0;b<NB;b++)q+=a[o+b]*R[o+b];g[t]*=q;if(g[t]<1e-7*sc)g[t]=0;}}
+  for(let c=0;c<C;c++){const w=W[c].w,L=W[c].L,h=H[c],m=mass[c];for(let t=0;t<nF;t++){if(h[t]<1e-12)continue;const K=Math.min(L,nF-t);let s=0;for(let k=0;k<K;k++){const o=(t+k)*NB,q=k*NB;for(let b=0;b<NB;b++)s+=w[q+b]*R[o+b];}h[t]*=s/(m[K]+1e-9);if(h[t]<1e-7*sc)h[t]=0;}}};
+ for(let it=0;it<iters;it++)stepH();
+ for(let r=0;r<(adapt||0);r++){model();
+  for(let c=0;c<C;c++){const w=W[c].w,w0=W0[c].w,L=W[c].L,h=H[c],nw=new Float32Array(L*NB);let hs=0;for(let t=0;t<nF;t++){const a=h[t];if(a<1e-12)continue;hs+=a;const K=Math.min(L,nF-t);for(let k=0;k<K;k++){const o=(t+k)*NB,q=k*NB;for(let b=0;b<NB;b++)nw[q+b]+=a*R[o+b];}}
+   if(!(hs>0))continue;let tot=0;for(let i=0;i<nw.length;i++){nw[i]=w[i]*nw[i]/hs;tot+=nw[i];}if(!(tot>0))continue;for(let i=0;i<nw.length;i++)w[i]=(1-DRT.beta)*w0[i]+DRT.beta*nw[i]/tot;}
+  setMass();stepH();stepH();}
+ model();let d=0;for(let i=0;i<V.length;i++){const v=V[i];d+=(v>0?v*Math.log(v/Lm[i]):0)-v+Lm[i];}return{H,err:d/(vs||1),sc,W};}
+/* x: the drum layer, mono at 22.05 kHz; others: the other layers of the same separation (what leaked from them is explained by them) -> {kit (only when sure, else null), fit (the kit that explains it best), hits:[{p,s (seconds),a (strength)}]} */
+async function drumDetail(x,prog,others){const T=await drumTemplates(),sp=drumSpec(x),NB=sp.NB;if(sp.nF<40)return null;const side=(others||[]).filter(Boolean).map(o=>{const s=drumSpec(o),v=new Float32Array(sp.nF*NB);v.set(s.V.subarray(0,Math.min(s.V.length,v.length)));return v;});
+ /* which kit: a short fit of each on up to a minute from the first sound on */
+ let best=null;const errs={},cut=Math.min(sp.nF,Math.round(60*22050/DRT.H)),head={V:sp.V.subarray(0,cut*NB),nF:cut,NB};for(const kit of DRT.kits){const r=drumFit(head,T[kit],DRT.pre);errs[kit]=r.err;/* without the other layers: with them every kit fits nearly as well */if(!best||r.err<best.err)best={kit,err:r.err};if(prog)await prog();}
+ /* which kit it is can only be told when the sounds are all but ours (a song made here with the electronic kit: every other kit explains it at least twice as badly). A real kit, above all through the separation,
+    fits now one of ours, now another (rock kits the brushed or the electronic one, up to half better than the standard one): then the kit is left open */
+ const sure=best.kit!=='kit_std'&&errs.kit_std!=null&&errs.kit_std>=DRT.sure*best.err?best.kit:null;
+ const W=[];(DRT.pool?DRT.kits:[best.kit]).forEach(k=>T[k].forEach(w=>W.push({p:w.p,L:w.L,w:w.w,kit:k})));const r=drumFit(sp,W,DRT.it,side,DRT.ad),hits=[],share={};if(prog)await prog();
+ W.forEach((w,c)=>{let s=0;const h=r.H[c];for(let t=0;t<sp.nF;t++)s+=h[t];share[w.kit]=(share[w.kit]||0)+s;});
+ for(const p of DRT.cls){const h=new Float32Array(sp.nF);let any=false;W.forEach((w,c)=>{if(w.p!==p)return;any=true;const hc=r.H[c];for(let t=0;t<sp.nF;t++)h[t]+=hc[t];});if(!any)continue;
+  for(let t=1;t<sp.nF-1;t++)if(h[t]>0&&h[t]>=h[t-1]&&h[t]>h[t+1])hits.push({p,s:t*DRT.H/22050+DRT.t0,a:h[t]+h[t-1]+h[t+1]});}
+ return{kit:sure,fit:best.kit,err:best.err,errs,hits,sc:r.sc,nF:sp.nF,share};}
+/* Which strokes the analysis is sure of; strengths are against the mean of a sound's three strongest strokes. A kick has to reach .35 of a strong one (a bass note leaking into the layer is weaker), a snare a quarter. A ride's ping or a hi-hat's chick looks like a faint side stick: see the snare family below. A tom only where neither kick nor snare sounds, however weak: on a real kit those light up
+   some tom as well. A crash only when well above the time-keeping cymbals and not small against kick and snare. -> {kit, st:[{p,s,a,e}]} */
+const KITOF={kit_std:'drums',kit_power:'rdrums',kit_e808:'edrums',kit_brush:'bdrums'};
+function drumStrokes(det){const by=new Map();det.hits.forEach(h=>{if(!by.has(h.p))by.set(h.p,[]);by.get(h.p).push(h);});
+ const L=p=>by.get(p)||[],topOf=l=>{const a=l.map(h=>h.a).sort((x,y)=>y-x).slice(0,3);return a.length?a.reduce((s,v)=>s+v,0)/a.length:0;},top=p=>topOf(L(p)),cnt=(p,f)=>{const g=top(p);return L(p).filter(h=>h.a>=f*g).length;};
+ const out=[],take=(p,thr,l)=>{l=l||L(p);const g=topOf(l);if(g>0)l.forEach(h=>{if(h.a>=thr*g)out.push({p,s:h.s,a:h.a/g,e:h.a});});};
+ take(36,.35);
+ /* the snare family: the strongest of snare / side stick / clap is the piece's backbeat sound and always counts; a snare beside it when not small against it, a side stick as a real share of the family's strokes,
+    a clap beside another main sound only on a kit known to be electronic. Written as what it is only where that can be told: a clap on an unknown kit, a side stick too rare to be sure of, become snare. */
+ const FAM=[38,37,39],ft=Math.max(...FAM.map(top)),main=FAM.reduce((a,b)=>top(b)>top(a)?b:a),has38=top(38)>=.2*ft,c37=cnt(37,.5),stickOk=top(37)>=.25*Math.max(top(38),.2*ft)&&c37>=Math.max(8,.25*((has38?cnt(38,.3):0)+c37)),el=det.kit==='kit_e808';
+ for(const p of FAM){if(!(top(p)>0)||!(p===main||(p===38&&has38)||(p===37&&stickOk)||(p===39&&el)))continue;const n0=out.length,l=p===38||(p===39&&el)||(p===37&&stickOk)?p:38;take(p,p===38?.25:.3);for(let i=n0;i<out.length;i++)out[i].p=l;}
+ const ks=Math.max(top(36),ft),hat=Math.max(top(42),top(44),top(46),top(51)),base=[...out.map(h=>h.s),...L(36).filter(h=>h.a>=.2*top(36)).map(h=>h.s),...FAM.flatMap(p=>L(p).filter(h=>h.a>=.2*ft).map(h=>h.s))].sort((x,y)=>x-y),alone=l=>l.filter(h=>{let lo=0,hi=base.length;while(lo<hi){const m=(lo+hi)>>1;if(base[m]<h.s)lo=m+1;else hi=m;}return!((lo<base.length&&base[lo]-h.s<=.035)||(lo>0&&h.s-base[lo-1]<=.035));});
+ for(const p of[50,47,43]){const l=alone(L(p));if(topOf(l)>=.2*ks)take(p,.4,l);}if(top(49)>=1.2*hat&&top(49)>=.2*ks)take(49,.5);
+ /* one sound of the snare family, and one tom, per moment: the stronger */
+ out.sort((a,b)=>a.s-b.s);const st=[];for(const fam of[[38,37,39],[50,47,43]]){let last=null;out.forEach(h=>{if(!fam.includes(h.p))return;if(last&&h.s-last.s<=.05){if(h.e>last.e){st[st.length-1]=h;last=h;}}else{st.push(h);last=h;}});}
+ out.forEach(h=>{if(h.p===36||h.p===49)st.push(h);});st.sort((a,b)=>a.s-b.s);
+ /* a separated layer smears a hit: a clearly weaker kick or snare right after one is its echo */
+ const res=[],last={};for(const h of st){const q=[38,37,39].includes(h.p)?38:h.p;if(q===36||q===38){const l=last[q];if(l&&h.s-l.s<=.12&&h.e<.7*l.e)continue;last[q]=h;}res.push(h);}
+ return{kit:det.kit,st:res};}
+/* hits: the pattern's strokes on the grid ([{j,p,g}], steps of a sixteenth; tOf(j): the time of step j). -> the drum part: hi-hats from the pattern (a hi-hat under a snare or a kick only shows in the pattern);
+   kicks, the snare family (snare, side stick, clap), toms and crashes from the detailed analysis, as played, each on its nearest step. Where that analysis found next to no kicks, or no snares, the pattern's stay. */
+function drumMerge(hits,dd,tOf,n){if(!dd||!dd.st.length||n<1)return hits;const T=new Float64Array(n);for(let j=0;j<n;j++)T[j]=tOf(j);
+ const SN=[38,37,39],cnt=ps=>dd.st.filter(h=>ps.includes(h.p)).length,useK=cnt([36])>=4,useS=cnt(SN)>=4,out=hits.filter(h=>h.p===42||(h.p===36&&!useK)||(h.p===38&&!useS)),seen=new Set(out.map(h=>h.j+':'+h.p));
+ dd.st.forEach(h=>{if((h.p===36&&!useK)||(SN.includes(h.p)&&!useS))return;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(T[m]<h.s)lo=m+1;else hi=m;}const j=lo>0&&h.s-T[lo-1]<T[lo]-h.s?lo-1:lo,step=j+1<n?T[j+1]-T[j]:j>0?T[j]-T[j-1]:.1;if(Math.abs(T[j]-h.s)>.6*step)return;
+  const k=j+':'+h.p;if(seen.has(k))return;seen.add(k);out.push({j,p:h.p,g:20*Math.log10(clamp(h.a,.12,1.6))});});
+ return out.sort((a,b)=>a.j-b.j||a.p-b.p);}
 /* add the note model's onsets, so music without drums still has a clear pulse */
 function mixEnv(env,O){const n=env.length,pe=new Float32Array(n),R=IMP.rate||1;
  for(let i=0;i<O.length;i++){const row=O[i];let s=0;for(let k=0;k<88;k++){const v=row[k];if(v>.3)s+=v*v;}if(s>0){const t=Math.round(BPT(i)*R*FPS)+PE_OFF;if(t>=0&&t<n)pe[t]+=s;}}
@@ -2495,7 +2566,7 @@ function buildImport(){const o=IMP.o;if(!IMP.raw)return null;const ns=cleanNotes
   q.forEach(n=>{const d=n.of-c,m=Math.abs(d);n.o=(c+Math.sign(d)*Math.max(w*m,m-PERF.dz,0))/n.spt;delete n.s;delete n.of;delete n.spt;});return q;};let parts;
  if(o.split==='smart'){const ex=extractParts(o.thr,o.mlo),ar=rolesFor(o.acc);
   parts=[{inst:o.mel,notes:conv(ex.mel),role:'melody'},{inst:o.acc,notes:conv(ex.acc),role:ar.includes('chords')?'chords':ar[0]},{inst:o.bass,notes:conv(ex.bas,true),role:'bass'}];
-  if(o.drums&&IMP.D&&IMP.seg){const hits=drumPattern(IMP.D,j=>tsec(j*3),Math.max(0,Math.floor(tick(dur)/3)),Math.max(1,Math.round(L/3)),bpb,IMP.DP,!!IMP.dlay);if(hits.length)parts.push({inst:KITS.includes(o.kit)?o.kit:'drums',role:'drums',notes:hits.map(h=>({t:h.j*3,d:3,p:h.p,v:clamp((h.p===42?.5:.75)*10**(DYN.k*clamp(h.g||0,-24,12)/20),.12,1)}))});}
+  if(o.drums&&IMP.D&&IMP.seg){const nst=Math.max(0,Math.floor(tick(dur)/3)),hits=drumMerge(drumPattern(IMP.D,j=>tsec(j*3),nst,Math.max(1,Math.round(L/3)),bpb,IMP.DP,!!IMP.dlay),IMP.dlay?IMP.dd:null,j=>tsec(j*3),nst);if(hits.length)parts.push({inst:KITS.includes(o.kit)?o.kit:'drums',role:'drums',notes:hits.map(h=>({t:h.j*3,d:3,p:h.p,v:clamp((h.p===42?.5:.75)*10**(DYN.k*clamp(h.g||0,-24,12)/20),.12,1)}))});}
   if(IMP.mix)parts.forEach(p=>{if(IMP.mix[p.role]!=null)p.vol=IMP.mix[p.role];});}
  else{const q=conv(ns);parts=o.split==='piano'?[{inst:'piano',notes:q,role:'chords'}]:[{inst:o.one,notes:q,role:'melody'}];}
  /* dynamics fitted to the recording: what the comparison asked for at each place (dynC, over the recording's time) is added to every note's own level; the depth D is the smallest that holds the range */
@@ -2595,7 +2666,7 @@ async function autoMix(prog=()=>{},opt={}){IMP.mix=null;const song=IMPSONG,o=IMP
  const base=[];for(const t of trs){const M=await part(t,t.inst);tick();if(M)base.push({t,inst:t.inst,M});}if(base.length<2)return null;
  const fit=sw=>fitMix(O,base.map(x=>sw&&sw.t===x.t?sw.M:x.M)),d0=fit().D,pick={};
  /* another kit has to be clearly closer (by the margin, 10 %) to replace the first choice */
- if(dr&&smp&&base.some(x=>x.t===dr)){let best=null;cand.kit[dr.inst]=d0;for(const k of KITS){if(k===dr.inst)continue;const M=await part(dr,k);tick();if(!M)continue;const D=fit({t:dr,M}).D;cand.kit[k]=D;if(D<d0*(1-MG)&&(!best||D<best.D))best={k,M,D};}if(best){pick.kit=best.k;base.find(x=>x.t===dr).M=best.M;}}
+ if(dr&&smp&&!(IMP.dlay&&IMP.dd&&IMP.dd.kit)&&base.some(x=>x.t===dr)){let best=null;cand.kit[dr.inst]=d0;for(const k of KITS){if(k===dr.inst)continue;const M=await part(dr,k);tick();if(!M)continue;const D=fit({t:dr,M}).D;cand.kit[k]=D;if(D<d0*(1-MG)&&(!best||D<best.D))best={k,M,D};}if(best){pick.kit=best.k;base.find(x=>x.t===dr).M=best.M;}}
  /* with the bass layer at hand the sound is judged against the layer itself, not by how the whole mix adds up */
  const layP=bs0&&IMP.bseg?lowProfile(IMP.bseg.subarray(clamp(Math.round(tO[0]*22050),0,IMP.bseg.length),clamp(Math.round(tO[nc]*22050),0,IMP.bseg.length)),22050):null;
  let subL=false;if(layP&&bs0&&base.some(x=>x.t===bs0)){const r=await closestBass(layP,[...new Set([bs0.inst,...BASSL])],async k=>{const M=await part(bs0,k);tick();return M?PF[bs0.role+':'+k]:null;});cand.layer=r.all;subL=r.k==='sub';if(subL&&bs0.inst!=='sub'){pick.bass='sub';base.find(x=>x.t===bs0).M=await part(bs0,'sub');}}
@@ -2877,7 +2948,7 @@ async function vxSave(k,fmt,btn){const b=VX.buf[k];if(!b||btn.disabled)return;bt
   else await saveFile(name+ext,blob,(k==='voc'?'보컬':'반주')+'를 저장했습니다.');}
  catch(e){say(e&&e.message||'저장하지 못했습니다.',1);}finally{btn.disabled=false;}}
 /* everything after the note model: onset envelopes, beats, meter, swing, key */
-function analyzeFrom(an,pcm){IMP.seg=pcm;IMP.segBuf=null;IMP.bass=null;IMP.dlay=0;IMP.pseg=null;IMP.mix=null;IMP.dynC=null;IMP.tuneC=0;IMP.o.kit='drums';
+function analyzeFrom(an,pcm){IMP.seg=pcm;IMP.segBuf=null;IMP.bass=null;IMP.dlay=0;IMP.dd=null;IMP.pseg=null;IMP.mix=null;IMP.dynC=null;IMP.tuneC=0;IMP.o.kit='drums';
  const ob=onsetBands(an);IMP.D=ob.D;IMP.DP=ob.P;IMP.env=mixEnv(ob.env,IMP.O);
  const tb=trackBeats(IMP.env);let meter={m:4,down:0},sw=0,comp=false;IMP.bt0=null;
  if(tb){let bt=tb.bt;
@@ -2913,7 +2984,7 @@ async function analyzeMedia(){
     const sr=44100,a0=Math.round(from*sr),n44=Math.min(ab.length-a0,Math.round(dur*sr)),L=ab.getChannelData(0).subarray(a0,a0+n44),R=(ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0)).subarray(a0,a0+n44);
     if(!useH)SCN.step=four?.5:[.25,.5,.9].includes(+$('#impStemsQ').value)?+$('#impStemsQ').value:.25;st4=await(useH?separate4:separateScn)([L,R],p=>setProg(.02+p*.1,`원곡 소리를 드럼·베이스·나머지·보컬로 가르는 중 ${Math.round(p*100)}%`),()=>IMP.stop);
     const vm=new Float32Array(n44),bm=new Float32Array(n44),v=st4.vocals;for(let i=0;i<n44;i++){const s=.5*(v[0][i]+v[1][i]);vm[i]=s;bm[i]=.5*(L[i]+R[i])-s;}voc=await toRate(vm,sr,22050,pcm.length);band=await toRate(bm,sr,22050,pcm.length);
-    {const mono=k=>{const a=st4[k],o=new Float32Array(n44);for(let i=0;i<n44;i++)o[i]=.5*(a[0][i]+a[1][i]);return o;};lay={dr:await toRate(mono('drums'),sr,22050,pcm.length),ba:await toRate(mono('bass'),sr,22050,pcm.length)};}
+    {const mono=k=>{const a=st4[k],o=new Float32Array(n44);for(let i=0;i<n44;i++)o[i]=.5*(a[0][i]+a[1][i]);return o;};lay={dr:await toRate(mono('drums'),sr,22050,pcm.length),ba:await toRate(mono('bass'),sr,22050,pcm.length),ot:await toRate(mono('other'),sr,22050,pcm.length)};}
     const vs=vocalShare(voc,pcm);sung=vs.share>=.2&&vs.on>=4;if(!sung)voc=band=null;}
    catch(e){if(e&&e.message==='stopped')throw e;if(!useH&&e&&e.message==='nomodel'){STEM4.scn=false;stemsGate();}st4=null;lay=null;voc=band=null;sung=null;sepNote=e&&e.message==='plain'?'':four?' 넷으로 가르는 모델을 쓰지 못해 노래만 갈라서 받아 적었습니다.':' 원곡 소리를 가르는 모델을 쓰지 못해 이번에는 악보만 받아 적었습니다.';}}
   if(!st4&&$('#impSep').checked){const pg=p=>setProg(.02+p*.1,`노래와 반주를 가르는 중 ${Math.round(p*100)}%`),stp=()=>IMP.stop;setProg(.01,'노래와 반주를 가르는 모델을 불러오는 중');
@@ -2947,10 +3018,12 @@ async function analyzeMedia(){
     if(raw.length>=8){setLoud(raw,an);IMP.raw=raw;IMP.tk=1;IMP.ped=ns.filter(z=>z.p===-64).map(z=>[z.s*R,z.e*R]);}}
    catch(e){if(e&&e.message==='stopped')throw e;tkNote=' 피아노 전용 모델을 쓰지 못해 기본 모델로 받아 적었습니다.';if(e&&(e.message==='nomodel'||e.message==='sep model')){$('#impPiano').checked=false;$('#impPiano').disabled=true;tkNote=' 이 환경에는 피아노 전용 모델이 들어 있지 않아 기본 모델로 받아 적었습니다.';}}}
   setProg(.78,'박자를 찾는 중');await new Promise(r=>setTimeout(r,0));const info=analyzeFrom(an,pcm);let ip=null;
-  const layKit=!!(lay&&layD&&lay.kit);if(lay&&layD){const od=onsetBands(norm(lay.dr));IMP.D=od.D;IMP.DP=od.P;IMP.dlay=1;}IMP.lay=lay?1:0;lay=null;
+  const layKit=!!(lay&&layD&&lay.kit);IMP.dd=null;if(lay&&layD){const od=onsetBands(norm(lay.dr));IMP.D=od.D;IMP.DP=od.P;IMP.dlay=1;
+   /* the drum layer in detail: which sounds, where (toms, crashes, side stick or clap) */
+   try{setProg(.81,'드럼을 자세히 듣는 중');const det=await drumDetail(lay.dr,()=>new Promise(r=>setTimeout(r,0)),[lay.ba,lay.ot]);if(IMP.stop)throw new Error('stopped');IMP.dd=det?drumStrokes(det):null;}catch(e){if(e&&e.message==='stopped')throw e;IMP.dd=null;}}IMP.lay=lay?1:0;lay=null;
   try{setProg(.82,'어떤 악기인지 알아보는 중');IMP.tags=tags0||await INSTM.tags(an,p=>setProg(.82+p*.15,`어떤 악기인지 알아보는 중 ${Math.round(p*100)}%`),()=>IMP.stop);const ex0=extractParts(.42,40);ip=pickInst(IMP.tags,polyOf(IMP.raw),{mel:median(ex0.mel.map(n=>n.p)),bass:median(ex0.bas.map(n=>n.p))},sung);}catch(e){if(e&&e.message==='stopped')throw e;IMP.tags=null;}
   $('#iTags').textContent=ip&&ip.list.length?'들린 악기(추정, 큰 순서): '+ip.list.map(x=>x[0]).join(' · '):ip?'':'악기를 알아보지 못해 기본 악기로 정리했습니다.';
-  if(ip&&layKit)ip.drums=true;
+  if(ip&&layKit)ip.drums=true;if(IMP.dd&&KITOF[IMP.dd.kit])IMP.o.kit=KITOF[IMP.dd.kit];
   Object.assign(IMP.o,ip?{split:ip.split,mel:ip.mel,acc:ip.acc,bass:ip.bass,one:ip.one,drums:ip.drums,mlo:ip.mlo,melMode:'top'}:{split:'smart',drums:false,mlo:48,melMode:'top',...(IMP.vraw?{mel:'vocal'}:{})});
   IMP.tuneC=fineTune(pcm);IMP.steady=!!info.steady;if(st4&&!keep4)st4=null;if(st4){keepStems(st4,44100,!!IMP.vraw);st4=null;{let s=0;for(let i=0;i<pcm.length;i++)s+=pcm[i]*pcm[i];IMP.stemDb=clamp(-19-10*Math.log10(s/pcm.length+1e-20),-30,30);}}renderStems();syncImportUI();$('#impReview').hidden=false;refreshImport();let mixed=null,dynS=null;
   try{setProg(.96,'파트 음량을 원곡에 맞추는 중');mixed=await autoMix(p=>setProg(.96+p*.02,`파트 음량을 원곡에 맞추는 중 ${Math.round(p*100)}%`),{bass:BASSC});if(mixed)refreshImport();}catch(e){IMP.mix=null;}/* stopped or failed here: the transcription itself is complete, only the levels stay even */
