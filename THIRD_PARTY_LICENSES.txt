@@ -1387,12 +1387,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## UVR MDX-Net model UVR_MDXNET_1_9703 (the high-quality voice / accompaniment separator)
+## UVR MDX-Net models UVR_MDXNET_1_9703 and UVR-MDX-NET-Voc_FT (the high-quality voice / accompaniment separators)
 Trained by the core developers of Ultimate Vocal Remover, Anjok07 and aufr33
 (https://github.com/Anjok07/ultimatevocalremovergui). The project's README states that its code is MIT-licensed and asks
 third-party developers who use its models to honor the MIT license and to credit UVR and its developers.
-ONNX file as distributed by the sherpa-onnx project (https://github.com/k2-fsa/sherpa-onnx, release "source-separation-models").
-Shipped as sep/mdx.*.json (the ONNX file split in three and base64-encoded, otherwise unmodified).
+ONNX files as distributed by the sherpa-onnx project (https://github.com/k2-fsa/sherpa-onnx, release "source-separation-models").
+UVR_MDXNET_1_9703 is shipped as sep/mdx.*.json (the ONNX file split in three and base64-encoded, otherwise unmodified).
+UVR-MDX-NET-Voc_FT is shipped as sep/vocft.*.json (split in six and base64-encoded, otherwise unmodified); it is used by the
+"best quality" setting of the voice extraction where these files are present (the web site).
 The network architecture is MDX-Net by KUIELab.
 
 --------------------------------------------------

@@ -11,6 +11,7 @@
 |---|---|---|---|
 | 가져오기 탭에서 소리를 넷으로 가르기 (드럼·베이스·나머지·보컬; 받아 적기와 "원곡 소리도 갈래별로 가져오기") | SCNet · `sep/scnet.0.json`, `sep/scnet.1.json` | Copyright (c) 2024 starrytong | MIT |
 | 가져오기 탭의 "피아노 독주곡은 피아노 전용 모델로 받아 적기" | Transkun · `sep/transkun.*.json`, `sep/transkun-heads.0.json`, `sep/transkun-buf.json` | Copyright (c) 2021 Yujia Yan | MIT |
+| 보컬 꺼내기 탭의 "최고 품질"·"고품질", 가져오기 탭의 "노래만 고품질" | UVR MDX-Net (UVR-MDX-NET-Voc_FT · `sep/vocft.*.json`, UVR_MDXNET_1_9703 · `sep/mdx.*.json`) | Ultimate Vocal Remover · Anjok07, aufr33 | MIT |
 
 - 원저자 저장소: https://github.com/starrytong/SCNet
 - 가중치와 변환본(ONNX 포함)의 재배포 허용에 대한 원저자 확인: https://github.com/starrytong/SCNet/issues/35
@@ -22,7 +23,9 @@
 - Transkun ONNX 변환본과 해설서: https://huggingface.co/TuesdayCrowd/transkun-onnx · 기준 디코더: https://github.com/TuesdayCrowd/audio-claudio (퍼블릭 도메인)
 - Transkun 학습 데이터: MAESTRO (데이터셋 자체는 이 저장소에 들어 있지 않습니다)
 
-MIT 라이선스 전문과 출처는 [LICENSE-SCNet.txt](LICENSE-SCNet.txt), [LICENSE-Transkun.txt](LICENSE-Transkun.txt)에 있습니다.
+- UVR 모델 저장소: https://github.com/Anjok07/ultimatevocalremovergui (모델을 쓰는 쪽은 MIT 라이선스를 지키고 UVR과 개발자를 밝혀 달라는 안내에 따름) · ONNX 배포: https://github.com/k2-fsa/sherpa-onnx
+
+MIT 라이선스 전문과 출처는 [LICENSE-SCNet.txt](LICENSE-SCNet.txt), [LICENSE-Transkun.txt](LICENSE-Transkun.txt)에 있습니다. UVR 모델의 표시는 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)에 있습니다.
 
 ## 사용한 악기 소리
 
