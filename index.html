@@ -2352,17 +2352,35 @@ function tempoOf(env){const n=env.length;let m=0;for(let i=0;i<n;i++)m+=env[i];m
  if((a8>pk(2*l0)&&a8>1.5*pk(3*l0)&&a8>.5*pk(l0))||(A8>TRAP8*A3&&A8>.5*pk(l0))){let b2=best,s2=-1e18;for(const r of[3/4,3/2]){const bpm=best*r;if(bpm<45||bpm>210)continue;const s=sc(bpm);if(s>s2){s2=s;b2=bpm;}}best=b2;}
  return best;}
 /* dynamic programming (Ellis): beats land on strong onsets while keeping close to the estimated period */
-function dpBeats(env,period){const n=env.length;let m=0,q=0;for(let i=0;i<n;i++)m+=env[i];m/=n||1;for(let i=0;i<n;i++)q+=(env[i]-m)*(env[i]-m);const sd=Math.sqrt(q/(n||1))||1;
+/* onset strength as the beat tracker weighs it: the envelope in units of its spread, smoothed over an eighth of the beat */
+function beatLoc(env,period){const n=env.length;let m=0,q=0;for(let i=0;i<n;i++)m+=env[i];m/=n||1;for(let i=0;i<n;i++)q+=(env[i]-m)*(env[i]-m);const sd=Math.sqrt(q/(n||1))||1;
  const hw=Math.max(1,Math.round(period/8)),w=[];for(let j=-hw;j<=hw;j++)w.push(Math.exp(-.5*(j*32/period)**2));
- const loc=new Float32Array(n);let mx=0;for(let i=0;i<n;i++){let s=0;for(let j=-hw;j<=hw;j++){const k=i+j;if(k>=0&&k<n)s+=env[k]/sd*w[j+hw];}loc[i]=s;if(s>mx)mx=s;}
+ const loc=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=-hw;j<=hw;j++){const k=i+j;if(k>=0&&k<n)s+=env[k]/sd*w[j+hw];}loc[i]=s;}return loc;}
+/* P: the period frame by frame where the tempo moves (then each step is held to the period at its place); without it the one period throughout */
+function dpBeats(env,period,P){const n=env.length,loc=beatLoc(env,period);let mx=0;for(let i=0;i<n;i++)if(loc[i]>mx)mx=loc[i];
  const cum=new Float64Array(n),back=new Int32Array(n).fill(-1),lo=Math.max(1,Math.round(period/2)),hi=Math.round(period*2),pen=new Float64Array(hi+1);for(let d=lo;d<=hi;d++){const lg=Math.log(d/period);pen[d]=100*lg*lg;}
- let first=true;for(let i=0;i<n;i++){let best=-1e18,bi=-1;for(let d=lo;d<=hi&&d<=i;d++){const v=cum[i-d]-pen[d];if(v>best){best=v;bi=i-d;}}
+ let first=true;for(let i=0;i<n;i++){let best=-1e18,bi=-1;
+  if(P){const p=P[i],a=Math.max(1,Math.round(p/2)),z=Math.round(p*2);for(let d=a;d<=z&&d<=i;d++){const lg=Math.log(d/p),v=cum[i-d]-100*lg*lg;if(v>best){best=v;bi=i-d;}}}
+  else for(let d=lo;d<=hi&&d<=i;d++){const v=cum[i-d]-pen[d];if(v>best){best=v;bi=i-d;}}
   cum[i]=loc[i]+(bi>=0?best:0);if(first&&loc[i]<.01*mx)back[i]=-1;else{back[i]=bi;first=false;}}
  const pk=[];for(let i=1;i<n-1;i++)if(cum[i]>cum[i-1]&&cum[i]>=cum[i+1])pk.push(i);if(!pk.length)return[];
  const srt=pk.map(i=>cum[i]).sort((a,b)=>a-b),med=srt[srt.length>>1];let last=pk[pk.length-1];for(let j=pk.length-1;j>=0;j--)if(cum[pk[j]]*2>med){last=pk[j];break;}
  const beats=[];for(let i=last;i>=0;i=back[i])beats.push(i);beats.reverse();
  const bv=beats.map(i=>loc[i]),sm=bv.map((v,k)=>(.5*(bv[k-1]||0)+v+.5*(bv[k+1]||0))/2);let rms=0;sm.forEach(v=>rms+=v*v);rms=Math.sqrt(rms/(sm.length||1));
- let a=0,z=beats.length-1;while(a<z&&sm[a]<=.5*rms)a++;while(z>a&&sm[z]<=.5*rms)z--;return beats.slice(a,z+1);}
+ let a=0,z=beats.length-1;while(a<z&&sm[a]<=.5*rms)a++;while(z>a&&sm[z]<=.5*rms)z--;const out=beats.slice(a,z+1);out.J=cum[last];return out;}
+/* The beat period as it moves through the piece: the onset envelope's autocorrelation in windows of six seconds every half second, joined into the smoothest strong path.
+   Kept within 1.45 times the period of the whole either way, so that it cannot step to a dotted or doubled beat. -> the period at every frame, or null */
+function localPeriods(env,P0){const n=env.length,W=Math.round(6*FPS),H=Math.round(.5*FPS),lo=Math.max(8,Math.ceil(P0/TB.span)),hi=Math.floor(P0*TB.span),NL=hi-lo+1,cs=[];for(let c=0;c<n;c+=H)cs.push(c);if(n<2*W||NL<3)return null;
+ const x=new Float32Array(W),S=cs.map(c=>{const a=clamp(c-(W>>1),0,n-W);let m=0;for(let i=0;i<W;i++)m+=env[a+i];m/=W;for(let i=0;i<W;i++)x[i]=(env[a+i]-m)*(.5-.5*Math.cos(2*Math.PI*(i+.5)/W));
+  const ac=l=>{if(l>=W-8)return 0;let s=0;for(let i=0;i+l<W;i++)s+=x[i]*x[i+l];return s/(W-l);},a0=ac(0)||1,r=new Float32Array(NL);for(let k=0;k<NL;k++)r[k]=(ac(lo+k)+.5*ac(2*(lo+k)))/a0;return r;});
+ const lg=new Float32Array(NL);for(let k=0;k<NL;k++)lg[k]=Math.log((lo+k)/P0);let prev=Float64Array.from(S[0],(v,k)=>v-TB.home*lg[k]*lg[k]);const bp=[];
+ for(let w=1;w<S.length;w++){const cur=new Float64Array(NL),b=new Int16Array(NL);for(let k=0;k<NL;k++){let bv=-1e18,bj=k;for(let j=0;j<NL;j++){const d=lg[k]-lg[j],v=prev[j]-TB.turn*d*d;if(v>bv){bv=v;bj=j;}}cur[k]=bv+S[w][k]-TB.home*lg[k]*lg[k];b[k]=bj;}bp.push(b);prev=cur;}
+ let k=0,bv=-1e18;for(let j=0;j<NL;j++)if(prev[j]>bv){bv=prev[j];k=j;}const path=new Float32Array(S.length);for(let w=S.length-1;w>=0;w--){path[w]=lo+k;if(w)k=bp[w-1][k];}
+ const P=new Float32Array(n);for(let i=0;i<n;i++){const u=i/H,a=Math.min(S.length-1,Math.floor(u)),z=Math.min(S.length-1,a+1),f=u-a;P[i]=path[a]*(1-f)+path[z]*f;}return P;}
+/* beat times -> the same, with every stretch of eight beats or more that keeps one tempo (each beat within tol of a straight line) put on that line */
+function straighten(bt,tol){const n=bt.length,out=bt.slice();let a=0;while(a<n-1){let z=a+1;for(let c=n-1;c>a+1;c--){const d=(bt[c]-bt[a])/(c-a);let ok=true;for(let b=a+1;b<c;b++)if(Math.abs(bt[b]-bt[a]-(b-a)*d)>tol){ok=false;break;}if(ok){z=c;break;}}
+  if(z-a>=8){const m=z-a+1,mx=(m-1)/2;let my=0,sxy=0,sxx=0;for(let k=0;k<m;k++)my+=bt[a+k];my/=m;for(let k=0;k<m;k++){sxy+=(k-mx)*(bt[a+k]-my);sxx+=(k-mx)**2;}const b=sxy/sxx,c0=my-b*mx;for(let k=(a?1:0);k<m-(z<n-1?1:0);k++)out[a+k]=c0+b*k;}a=z;}
+ return out;}
 /* A steady pulse tried directly: the period and phase whose evenly spaced beats collect the most onset strength between frames f0 and f1.
    The path above follows the onsets beat by beat and can slip by half a beat for a stretch in syncopated or loosely played music; a pulse that was steady all along explains the onsets nearly as well as that path does, and then it is the better grid. */
 function combBeats(env,per,f0,f1){const n=env.length,sm=new Float32Array(n);for(let i=0;i<n;i++)sm[i]=.25*(env[i-1]||0)+.5*env[i]+.25*(env[i+1]||0);
@@ -2374,16 +2392,24 @@ function combBeats(env,per,f0,f1){const n=env.length,sm=new Float32Array(n);for(
  const mean=(P,ph)=>{let s=0,c=0;for(let x=ph-Math.ceil((ph-f0)/P+.5)*P;x<=f1+P/2;x+=P){if(x<f0-P/2)continue;s+=at(x);c++;}return c?s/c:0;};let b2={s:-1};
  for(let P=best.P-2*st;P<=best.P+2*st;P+=st/4)for(let ph=best.ph-2;ph<=best.ph+2;ph+=.25){const s=mean(P,ph);if(s>b2.s)b2={s,P,ph};}
  return{...b2,at};}
-function trackBeats(env,bpm0){if(!env||env.length<FPS*3)return null;const bpm=bpm0||tempoOf(env),fr=dpBeats(env,60*FPS/bpm);if(fr.length<6)return null;let bt=fr.map(f=>f/FPS+ENV_T0);
- /* steady tempo: a straight-line fit is more exact than frame-quantized beats; otherwise only smooth the jitter */
- const n=bt.length,mx=(n-1)/2,my=bt.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;bt.forEach((y,k)=>{sxy+=(k-mx)*(y-my);sxx+=(k-mx)**2;});const b=sxy/sxx,a=my-b*mx;
- const res=bt.map((y,k)=>Math.abs(y-(a+b*k))).sort((x,y)=>x-y),steady=res[Math.floor((n-1)*.9)]<.025;
- if(steady)return{bt:bt.map((_,k)=>a+b*k),steady,bpm};
- const iv=[];for(let k=1;k<n;k++)iv.push(fr[k]-fr[k-1]);iv.sort((x,y)=>x-y);const cb=combBeats(env,iv[iv.length>>1],fr[0],fr[n-1]),sdp=fr.reduce((s,f)=>s+cb.at(f),0)/n;
- if(cb.s>=TB.comb*sdp){const g=[];for(let x=cb.ph-Math.ceil((cb.ph-fr[0])/cb.P+.5)*cb.P;x<=fr[n-1]+cb.P/2;x+=cb.P)if(x>=fr[0]-cb.P/2)g.push(x/FPS+ENV_T0);if(g.length>=6)return{bt:g,steady:true,bpm:60*FPS/cb.P};}
- bt=bt.map((y,k)=>k>0&&k<n-1?.25*bt[k-1]+.5*y+.25*bt[k+1]:y);
- return{bt,steady,bpm};}
-const TB={comb:.8};/* comb: the share of the free path's onset strength a steady pulse has to reach to be taken instead. Measured: music at a constant tempo .83-.95 even when loosely played, tempo that really moves .48-.54, speech .71 */
+function trackBeats(env,bpm0){if(!env||env.length<FPS*3)return null;const bpm=bpm0||tempoOf(env),P0=60*FPS/bpm,fr0=dpBeats(env,P0);if(fr0.length<6)return null;
+ /* one tracking judged: steady (a straight line, or an even pulse that explains the onsets nearly as well) or free */
+ const judge=(fr,moving)=>{let bt=fr.map(f=>f/FPS+ENV_T0);const done=(b,steady,v)=>({bt:b,steady,bpm:v,even:steady});
+  /* steady tempo: a straight-line fit is more exact than frame-quantized beats; otherwise only smooth the jitter */
+  const n=bt.length,mx=(n-1)/2,my=bt.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;bt.forEach((y,k)=>{sxy+=(k-mx)*(y-my);sxx+=(k-mx)**2;});const b=sxy/sxx,a=my-b*mx;
+  const res=bt.map((y,k)=>Math.abs(y-(a+b*k))).sort((x,y)=>x-y),steady=res[Math.floor((n-1)*.9)]<.025;
+  if(steady)return done(bt.map((_,k)=>a+b*k),true,bpm);
+  const iv=[];for(let k=1;k<n;k++)iv.push(fr[k]-fr[k-1]);iv.sort((x,y)=>x-y);const cb=combBeats(env,iv[iv.length>>1],fr[0],fr[n-1]),sdp=fr.reduce((s,f)=>s+cb.at(f),0)/n;
+  if(!moving&&cb.s>=TB.comb*sdp){const g=[];for(let x=cb.ph-Math.ceil((cb.ph-fr[0])/cb.P+.5)*cb.P;x<=fr[n-1]+cb.P/2;x+=cb.P)if(x>=fr[0]-cb.P/2)g.push(x/FPS+ENV_T0);if(g.length>=6)return done(g,true,60*FPS/cb.P);}
+  bt=bt.map((y,k)=>k>0&&k<n-1?.25*bt[k-1]+.5*y+.25*bt[k+1]:y);if(TB.follow)bt=straighten(bt,.02);
+  return done(bt,false,bpm);};
+ const r0=judge(fr0,false);if(r0.even||!TB.follow)return r0;
+ /* not steady: perhaps the tempo moves. Where the local period strays from the whole's for three seconds or more, the beats are tracked again along it - and kept if the tracker's own objective
+    (onset strength collected, less what the steps away from the period cost) is no worse that way */
+ const LP=localPeriods(env,P0);if(!LP)return r0;let c=0;for(let i=0;i<LP.length;i++)if(Math.abs(Math.log(LP[i]/P0))>TB.mv)c++;if(c<3*FPS)return r0;
+ const f1=dpBeats(env,P0,LP);if(f1.length<6)return r0;TB.dbg={J0:Math.round(fr0.J),J1:Math.round(f1.J),n0:fr0.length,n1:f1.length};
+ return f1.J>=TB.gain*fr0.J?judge(f1,true):r0;}
+const TB={comb:.8,follow:true,gain:1.004,span:1.45,mv:.04,turn:40,home:.5};/* follow: track a tempo that moves; gain: the objective along the moving period against the fixed one, from which it is taken; span: how far the local period may lie from the whole's; mv: the log-distance from it that counts as moved; turn, home: what a change of the local period costs from one half second to the next, and lying away from the whole's *//* comb: the share of the free path's onset strength a steady pulse has to reach to be taken instead. Measured: music at a constant tempo .83-.95 even when loosely played, tempo that really moves .48-.54, speech .71 */
 const beatLow=t=>{const d0=IMP.D[0],c=Math.round((t-ENV_T0)*FPS);let m=0;for(let i=Math.max(0,c-3);i<=Math.min(d0.length-1,c+3);i++)if(d0[i]>m)m=d0[i];return m;};
 /* how much happens inside the beat compared with on it: a "beat" that is never subdivided is really a faster subdivision of a slower beat */
 function subdivRatio(bt){const env=IMP.env,n=env.length,pk=(a,b)=>{let m=0;for(let i=clamp(Math.round((a-ENV_T0)*FPS),0,n-1);i<=clamp(Math.round((b-ENV_T0)*FPS),0,n-1);i++)if(env[i]>m)m=env[i];return m;};let on=0,ins=0;
