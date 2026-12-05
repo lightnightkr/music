@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 가져오기 탭에서 소리를 넷으로 가르기 (드럼·베이스·나머지·보컬; 받아 적기와 "원곡 소리도 갈래별로 가져오기") | SCNet · `sep/scnet.0.json`, `sep/scnet.1.json` | Copyright (c) 2024 starrytong | MIT |
 | 가져오기 탭의 "피아노 독주곡은 피아노 전용 모델로 받아 적기" | Transkun · `sep/transkun.*.json`, `sep/transkun-heads.0.json`, `sep/transkun-buf.json` | Copyright (c) 2021 Yujia Yan | MIT |
-| 보컬 꺼내기 탭의 "최고 품질"·"고품질", 가져오기 탭의 "노래만 고품질" | UVR MDX-Net (UVR-MDX-NET-Voc_FT · `sep/vocft.*.json`, UVR_MDXNET_1_9703 · `sep/mdx.*.json`) | Ultimate Vocal Remover · Anjok07, aufr33 | MIT |
+| 보컬 꺼내기 탭의 "최고 품질"·"고품질", 가져오기 탭의 "노래만 고품질"과 "보컬 층은 보컬 전용 모델로 한 번 더 갈라 깨끗하게" | UVR MDX-Net (UVR-MDX-NET-Voc_FT · `sep/vocft.*.json`, UVR_MDXNET_1_9703 · `sep/mdx.*.json`) | Ultimate Vocal Remover · Anjok07, aufr33 | MIT |
 
 - 원저자 저장소: https://github.com/starrytong/SCNet
 - 가중치와 변환본(ONNX 포함)의 재배포 허용에 대한 원저자 확인: https://github.com/starrytong/SCNet/issues/35

@@ -385,10 +385,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <label class="check wide"><input type="checkbox" id="impSep" checked> 소리를 갈라서 받아 적기 · 노래·드럼·베이스를 따로 들어서 훨씬 정확해지고 시간이 더 걸립니다.</label>
         <div class="fields"><label class="f wide"><span>가르는 방식</span><select id="impSepQ"><option value="four">넷으로 가르기 · 가장 정확 (기본)</option><option value="fast">노래만 빠르게 · 수십 초</option><option value="hq">노래만 고품질 · 곡 길이만큼</option></select></label></div>
         <p class="note">‘넷으로 가르기’는 노래·드럼·베이스·나머지를 따로 받아 적어 가장 정확합니다. 컴퓨터에 따라 곡 길이의 1~6배 시간이 걸리고 메모리를 2GB쯤 쓰며, 처음 한 번 모델 17MB를 받습니다. 클래식·관현악 곡이나 한 가지 악기뿐인 곡(피아노 독주 등)은 자동으로 건너뛰고 노래만 빠르게 가릅니다.</p>
-        <label class="check wide"><input type="checkbox" id="impPiano" checked> 피아노 독주곡은 피아노 전용 모델로 받아 적기 · 음표가 훨씬 정확해지고, 컴퓨터에 따라 곡 길이의 1~4배 시간이 더 걸립니다. 처음 한 번 모델 76MB를 받고 메모리를 2.5GB쯤 씁니다.</label>
+        <label class="check wide"><input type="checkbox" id="impPiano" checked> 피아노 독주곡은 피아노 전용 모델로 받아 적기 · 음표가 훨씬 정확해지고 페달도 함께 적으며, 컴퓨터에 따라 곡 길이의 1~4배 시간이 더 걸립니다. 처음 한 번 모델 76MB를 받고 메모리를 2.5GB쯤 씁니다.</label>
         <label class="check wide"><input type="checkbox" id="impStems" disabled> 원곡 소리도 갈래별로 가져오기 (드럼 · 베이스 · 나머지 · 보컬) · 파트마다 받아 적은 악기로 낼지 원곡 소리로 낼지 고를 수 있습니다. 컴퓨터에 따라 곡 길이의 2~5배 시간이 더 걸리고, ‘가르는 정확도’를 낮추면 그 절반 이하입니다.</label>
         <p class="note" id="impStemsNote"></p>
         <div class="fields"><label class="f" id="impStemsUseF" hidden><span>가르는 모델</span><select id="impStemsUse"><option value="scn">SCNet (내장)</option><option value="htd">htdemucs (넣어 둔 파일)</option></select></label><label class="f wide" id="impStemsQF"><span>가르는 정확도</span><select id="impStemsQ"><option value="0.25">가장 정확 · 구간을 네 번 겹쳐 듣기 (기본)</option><option value="0.5">빠르게 · 시간 절반, 차이 0.2dB 안팎</option><option value="0.9">가장 빠르게 · 시간 4분의 1, 차이 0.3dB 안팎</option></select></label></div>
+        <label class="check wide" id="impVoxF" hidden><input type="checkbox" id="impVoxQ" checked> 보컬 층은 보컬 전용 모델로 한 번 더 갈라 깨끗하게 · 반주가 덜 섞이고 노래 사이가 조용해집니다. 노래가 있는 곡에서만 하며, 컴퓨터에 따라 곡 길이의 1~4배 시간이 더 걸립니다.</label>
         <details class="note" id="impStemsPick"><summary>다른 모델 쓰기 (선택)</summary><p style="margin:6px 0">htdemucs.onnx 파일(174MB)을 가지고 있으면 넣어서 대신 쓸 수 있습니다. Meta가 개인·연구용으로만 공개한 모델이라 이 앱에는 들어 있지 않습니다. 넣은 파일은 이 브라우저에만 저장됩니다.</p><label class="btn"><input type="file" id="impStemsFile" accept=".onnx" hidden>htdemucs.onnx 파일 고르기</label></details>
         <label class="check wide" id="impStemsAgreeF" hidden><input type="checkbox" id="impStemsAgree"> 가져온 원곡 소리는 개인 감상·연습에만 쓰고, 권리자의 허락 없이 올리거나 나누지 않겠습니다. (원곡 소리가 섞인 MP3도 마찬가지입니다.)</label>
         <div class="btns"><button class="btn" id="impPreview" type="button" disabled>구간 들어 보기</button><button class="btn primary" id="impGo" type="button" disabled>받아 적기 시작</button></div>
@@ -1046,7 +1047,7 @@ function layoutVoice(ev,song){
 function noteTok(m,K,acc,drum,hint){if(drum)return DMAP[m]||'c';const sp=spellMidi(m,K,hint),key=sp.l+sp.o,cur=key in acc?acc[key]:K.ksAcc(sp.l);let pre='';if(sp.a!==cur){pre=ACC[sp.a]||'';acc[key]=sp.a;}return pre+abcPitch(sp);}
 function abcBar(pieces,K,o,st,B){let s='',inT=0;const acc={};
  pieces.forEach((pc,i)=>{if(pc.pos%B===0&&s&&!inT)s+=' ';if(pc.gn){s+=`(3:2:${pc.gn}`;inT=pc.gn;}
-  let pre='';if(o.ch){const c=o.ch.filter(x=>(x.pos>=pc.pos||i===0)&&x.pos<pc.pos+pc.d);if(c.length)pre+='"'+c.map(x=>x.text).join('  ')+'"';}if(o.mark&&i===0)pre+='"^'+o.mark+'"';s+=pre;
+  let pre='';if(o.ch){const c=o.ch.filter(x=>(x.pos>=pc.pos||i===0)&&x.pos<pc.pos+pc.d);if(c.length)pre+='"'+c.map(x=>x.text).join('  ')+'"';}if(o.mark&&i===0)pre+='"^'+o.mark+'"';if(o.pd){const c=o.pd.filter(x=>(x.pos>=pc.pos||i===0)&&x.pos<pc.pos+pc.d);if(c.length)pre+='"_'+c.map(x=>x.text).join('  ')+'"';}s+=pre;
   if(pc.rest)s+=(o.inv?'x':'z')+pc.w;
   else{let dec='';if(pc.dyn&&!o.noDyn){const dy=dynOf(pc.e.v);if(dy!==st.dyn){dec+='!'+dy+'!';st.dyn=dy;}}if(pc.fer)dec+='!fermata!';
    const ns=[...new Set(pc.e.p.map(m=>noteTok(m+(o.shift||0),K,acc,o.drum,pc.e.sp)))];s+=dec+(ns.length>1?'['+ns.join('')+']':ns[0])+pc.w+(pc.tie&&!o.drum?'-':'');}
@@ -1067,12 +1068,12 @@ function prepScore(song,view){
  const keyAtBar=b=>{let k=song.key;for(const c of kch)if(c.bar<=b)k=c.key;return k;},tempoAtBar=b=>{let t=song.tempo;for(const c of tch)if(c.bar<=b)t=c.bpm;return t;};
  const staves=[];let vi=0;const pKS=view.mode==='part'&&plan[0].x.tr?fifthsOfTr(plan[0].x.tr):0,chB={},mkB={};
  if(view.showCh!==false){(song.chords||[]).forEach(c=>{const b=Math.floor(c.t/L);if(b<song.bars)(chB[b]=chB[b]||[]).push({pos:c.t-b*L,text:chordText(c,keyInfo(shiftKey(keyAtBar(b),pKS)))});});(song.marks||[]).forEach(m=>{if(m.bar>=0&&m.bar<song.bars)mkB[m.bar]=clean(m.text);});}
- const mkV=(evs,o,shift,kS)=>{const top=vi===0,id='v'+(vi++),lay=layoutVoice(o.drum?drumNotation(evs,L,total):normEvents(evs),song),st={dyn:null};return{id,...o,bars:lay.map((pcs,b)=>abcBar(pcs,o.drum?null:keyInfo(shiftKey(keyAtBar(b),kS)),{...o,shift:o.drum?0:shift,ch:top?chB[b]:null,mark:top?mkB[b]:null},st,B))};};
- const split=(evs,shift,kS)=>{const a=evs.filter(e=>e.vo!==2),b2=evs.filter(e=>e.vo===2),vs=[mkV(a,{},shift,kS)];if(b2.length)vs.push(mkV(b2,{inv:true,noDyn:true},shift,kS));return vs;};
+ const mkV=(evs,o,shift,kS)=>{const top=vi===0,id='v'+(vi++),lay=layoutVoice(o.drum?drumNotation(evs,L,total):normEvents(evs),song),st={dyn:null};return{id,...o,bars:lay.map((pcs,b)=>abcBar(pcs,o.drum?null:keyInfo(shiftKey(keyAtBar(b),kS)),{...o,shift:o.drum?0:shift,ch:top?chB[b]:null,mark:top?mkB[b]:null,pd:o.pd?o.pd[b]:null},st,B))};};
+ const split=(evs,shift,kS,pd)=>{const a=evs.filter(e=>e.vo!==2),b2=evs.filter(e=>e.vo===2),vs=[mkV(a,pd?{pd}:{},shift,kS)];if(b2.length)vs.push(mkV(b2,{inv:true,noDyn:true},shift,kS));return vs;};
  plan.forEach(s=>{const x=s.x,trn=view.mode==='concert'?0:(x.tr||0),shift=trn+(x.wr||0),kS=fifthsOfTr(trn);
   if(x.drum)staves.push({fam:x.fam,name:s.name,snm:s.snm,clef:'perc',drum:true,kS:0,voices:[mkV(s.t.ev,{drum:true},0,0)]});
-  else if(isGrand(s.t.inst)){const[rh,lh]=handsOf(s.t.ev);staves.push({fam:x.fam,name:s.name,snm:s.snm,clef:'treble',grand:'r',kS,voices:split(rh,shift,kS)},{fam:x.fam,clef:'bass',grand:'l',kS,voices:split(lh,shift,kS)});}
-  else staves.push({fam:x.fam,name:s.name,snm:s.snm,clef:x.clef,kS,voices:split(s.t.ev,shift,kS)});});
+  else if(isGrand(s.t.inst)){const[rh,lh]=handsOf(s.t.ev);staves.push({fam:x.fam,name:s.name,snm:s.snm,clef:'treble',grand:'r',kS,voices:split(rh,shift,kS)},{fam:x.fam,clef:'bass',grand:'l',kS,voices:split(lh,shift,kS,pedMarks(s.t,L,B,song.bars))});}
+  else staves.push({fam:x.fam,name:s.name,snm:s.snm,clef:x.clef,kS,voices:split(s.t.ev,shift,kS,pedMarks(s.t,L,B,song.bars))});});
  return{song,L,B,staves,kch,tch,keyAtBar,tempoAtBar,partKS:view.mode==='part'?staves[0].kS:0,view,plan};}
 function scoreGroups(P){const parts=[],tok=st=>st.voices.length>1?'('+st.voices.map(v=>v.id).join(' ')+')':st.voices[0].id;
  FORDER.forEach(f=>{const g=P.staves.filter(s=>s.fam===f);if(!g.length)return;const items=[];for(let i=0;i<g.length;i++){if(g[i].grand==='r'&&g[i+1]&&g[i+1].grand==='l'){items.push(`{${tok(g[i])} ${tok(g[i+1])}}`);i++;}else items.push(tok(g[i]));}
@@ -1125,7 +1126,8 @@ function toMusicXML(song,title,composer,view={mode:'trans'},opt={}){
   const staffs=x.drum?[{n:1,evs:s.t.ev}]:isGrand(s.t.inst)?handsOf(s.t.ev).map((e,k)=>({n:k+1,evs:e})):[{n:1,evs:s.t.ev}];
   const voices=[];staffs.forEach(sf=>{const a=sf.evs.filter(e=>e.vo!==2),b2=sf.evs.filter(e=>e.vo===2);voices.push({staff:sf.n,vn:sf.n===1?1:5,lay:layoutVoice(x.drum?drumNotation(sf.evs,L,total):normEvents(a),song),inv:false});if(!x.drum&&b2.length)voices.push({staff:sf.n,vn:sf.n===1?2:6,lay:layoutVoice(normEvents(b2),song),inv:true});});
   const grand=staffs.length>1,oct=Math.floor(shift/12),rem=mod(shift,12);
-  let part=`<part id="${pid}">`;const lastDyn={},mmr={},chB={},mkB={};
+  let part=`<part id="${pid}">`;const lastDyn={},mmr={},chB={},mkB={},pdB={},pdV=voices.findIndex(q=>q.staff===staffs.length);
+  (s.t.ped||[]).forEach(x=>[[x[0],'start'],[Math.min(x[1],total-1),'stop']].forEach(([tk,type])=>{const b=Math.floor(tk/L);if(b<song.bars)(pdB[b]=pdB[b]||[]).push({pos:tk-b*L,type});}));
   if(i===0&&view.showCh!==false){(song.chords||[]).forEach(c=>{const b=Math.floor(c.t/L);if(b<song.bars)(chB[b]=chB[b]||[]).push({pos:c.t-b*L,c});});(song.marks||[]).forEach(mk=>{mkB[mk.bar]=clean(mk.text);});}
   if(opt.mmr){const isRest=b=>voices.every(v=>v.lay[b].every(pc=>pc.rest));let b=0;while(b<song.bars){if(!isRest(b)){b++;continue;}let e=b;while(e+1<song.bars&&isRest(e+1)&&!P.kch.some(c=>c.bar===e+1)&&!P.tch.some(c=>c.bar===e+1))e++;if(e>b)mmr[b]=e-b+1;b=e+1;}}
   for(let b=0;b<song.bars;b++){let m=`<measure number="${b+1}">`;const kc=P.kch.find(c=>c.bar===b),K=keyInfo(shiftKey(P.keyAtBar(b),kS));
@@ -1137,7 +1139,8 @@ function toMusicXML(song,title,composer,view={mode:'trans'},opt={}){
    if(mkB[b])m+=`<direction placement="above"><direction-type><rehearsal>${xe(mkB[b])}</rehearsal></direction-type></direction>`;
    if(i===0){const bpm=b===0?song.tempo:(P.tch.find(c=>c.bar===b)||{}).bpm;if(bpm)m+=`<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${Math.round(bpm)}</per-minute></metronome></direction-type><sound tempo="${Math.round(bpm)}"/></direction>`;}
    voices.forEach((v,vi)=>{if(vi>0)m+=`<backup><duration>${L}</duration></backup>`;const pcs=v.lay[b];
-    const hx=(pc,pi)=>vi===0&&chB[b]?chB[b].filter(x=>(x.pos>=pc.pos||pi===0)&&x.pos<pc.pos+pc.d).map(x=>harmonyXml(x.c,K,Math.max(0,x.pos-pc.pos))).join(''):'';
+    const hx0=(pc,pi)=>vi===0&&chB[b]?chB[b].filter(x=>(x.pos>=pc.pos||pi===0)&&x.pos<pc.pos+pc.d).map(x=>harmonyXml(x.c,K,Math.max(0,x.pos-pc.pos))).join(''):'';
+    const px=(pc,pi)=>vi===pdV&&pdB[b]?pdB[b].filter(x=>(x.pos>=pc.pos||pi===0)&&x.pos<pc.pos+pc.d).map(x=>`<direction placement="below"><direction-type><pedal type="${x.type}" line="no"/></direction-type>${x.pos>pc.pos?`<offset>${x.pos-pc.pos}</offset>`:''}${grand?`<staff>${v.staff}</staff>`:''}</direction>`).join(''):'',hx=(pc,pi)=>hx0(pc,pi)+px(pc,pi);
     if(pcs.length===1&&pcs[0].rest){m+=hx(pcs[0],0)+`<note${v.inv?' print-object="no"':''}><rest measure="yes"/><duration>${L}</duration><voice>${v.vn}</voice><staff>${v.staff}</staff></note>`;return;}
     const bm=beamsFor(pcs,B,L);pcs.forEach((pc,pi)=>{const bmX=bm[pi].map((v,k)=>v?`<beam number="${k+1}">${v}</beam>`:'').join(''),[type,dots]=XTYPE[pc.w]||['16th',0],tm=pc.tup!=null?'<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>':'',tupN=(pc.gn?'<tuplet type="start" bracket="yes"/>':'')+(pc.ge?'<tuplet type="stop"/>':''),dotX='<dot/>'.repeat(dots);
      m+=hx(pc,pi);
@@ -1159,7 +1162,7 @@ async function toMidiBytes(song){
  try{m.header.update();}catch(e){}
  let ch=0;song.tracks.forEach(t=>{if(!t.on||!INST[t.inst]||!t.ev.length)return;const x=INST[t.inst],tr=m.addTrack();tr.name=x.en;
   if(x.drum)tr.channel=9;else{if(ch===9)ch++;tr.channel=ch%16;ch=(ch+1)%16;tr.instrument.number=x.gm;}
-  t.ev.forEach(e=>e.p.forEach(p=>tr.addNote({midi:p,ticks:Math.round(e.t*k),durationTicks:Math.max(1,Math.round(e.d*k)),velocity:velOf(e)})));});
+  t.ev.forEach(e=>e.p.forEach(p=>tr.addNote({midi:p,ticks:Math.round(e.t*k),durationTicks:Math.max(1,Math.round(e.d*k)),velocity:velOf(e)})));(t.ped||[]).forEach(x=>{tr.addCC({number:64,value:1,ticks:Math.round(x[0]*k)});tr.addCC({number:64,value:0,ticks:Math.round(x[1]*k)});});});
  return m.toArray();}
 
 /* ---------- state ---------- */
@@ -1180,7 +1183,7 @@ function sanitizeSong(s){
   kchg:(Array.isArray(s.kchg)?s.kchg:[]).map(c=>({bar:Math.round(+c.bar),key:normKey(c.key)})).filter(c=>c.bar>0&&c.bar<bars).slice(0,64)};
  (Array.isArray(s.tracks)?s.tracks:[]).slice(0,24).forEach(t=>{if(!t||!INST[t.inst])return;
   const ev=(Array.isArray(t.ev)?t.ev:[]).map(e=>{const p=(Array.isArray(e.p)?e.p:[]).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<128).map(Math.round);const o={t:Math.max(0,Math.round((+e.t||0)*mul)),d:Math.max(1,Math.round((+e.d||1)*mul)),p,v:clamp(+e.v||.68,.1,1)};if(e.fer)o.fer=1;if(e.h===0||e.h===1)o.h=e.h;if(+e.vo===2)o.vo=2;if(+e.a)o.a=clamp(+e.a,-.5,.5);if(e.sp===1||e.sp===-1)o.sp=e.sp;if(+e.o)o.o=clamp(Math.round(+e.o*100)/100,-6,6);if(+e.l>0&&+e.l!==1)o.l=clamp(Math.round(+e.l*100)/100,.2,4);return o;}).filter(e=>e.p.length&&e.t<total).slice(0,20000);
-  const fx=cleanFx(t.fx);out.tracks.push({uid:cleanId(t.uid),inst:t.inst,on:t.on!==false,vol:clamp(+t.vol||0,-30,8),pan:clamp(+t.pan||0,-1,1),solo:!!t.solo,role:ROLES[t.role]?t.role:rolesFor(t.inst)[0],ev,...(t.mute?{mute:true}:{}),...(fx?{fx}:{})});});
+  const fx=cleanFx(t.fx),ped=cleanPed(t.ped,total);out.tracks.push({uid:cleanId(t.uid),inst:t.inst,on:t.on!==false,vol:clamp(+t.vol||0,-30,8),pan:clamp(+t.pan||0,-1,1),solo:!!t.solo,role:ROLES[t.role]?t.role:rolesFor(t.inst)[0],ev,...(t.mute?{mute:true}:{}),...(fx?{fx}:{}),...(ped.length?{ped}:{})});});
  out.chords=(Array.isArray(s.chords)?s.chords:[]).map(c=>({t:Math.max(0,Math.round(+c.t||0)),rs:mod(Math.round(+c.rs||0),12),di:mod(Math.round(+c.di||0),7),sfx:String(c.sfx||'').replace(/[^A-Za-z0-9#+()]/g,'').slice(0,12),bs:c.bs==null?null:mod(Math.round(+c.bs)||0,12),bdi:c.bdi==null?null:mod(Math.round(+c.bdi)||0,7)})).filter(c=>c.t<total).sort((a,b)=>a.t-b.t).slice(0,3000);
  out.marks=(Array.isArray(s.marks)?s.marks:[]).map(m=>({bar:Math.round(+m.bar)||0,text:clean(m.text).slice(0,24)})).filter(m=>m.bar>=0&&m.bar<bars&&m.text).slice(0,300);
  out.rec=sanitizeRec(s.rec);
@@ -1402,6 +1405,12 @@ function makeSampleVoice(key,sets,dest,sht){
 async function voiceFor(key,dest){const names=smpNames(key);if(state.snd==='sample'&&names.length){const sets=await Promise.all(names.map(loadSampleSet));let sh=null;if(INST[key].sht){try{sh=await loadSampleSet(INST[key].sht);}catch(e){}}return INST[key].drum?makeBufKit(kitMap(sets[0]),dest,KITDB):makeSampleVoice(key,sets,dest,sh);}return makeSynthVoice(key,dest);}
 /* tracks that sound: switched on, not muted (a muted track stays in the score), and soloed if any track is soloed */
 const audible=song=>{const a=song.tracks.filter(t=>t.on&&!t.mute&&INST[t.inst]&&t.ev.length),s=a.filter(t=>t.solo);return s.length?s:a;};
+/* the sustain pedal of a track: ped = [[down,up],...] in ticks, in order and not overlapping. A note whose key is let go while the pedal is down rings on until the pedal comes up. */
+const cleanPed=(p,total)=>{const a=(Array.isArray(p)?p:[]).map(x=>Array.isArray(x)?[Math.max(0,Math.round(+x[0])),Math.min(total,Math.round(+x[1]))]:null).filter(x=>x&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>x[0]).sort((x,y)=>x[0]-y[0]),o=[];
+ a.forEach(x=>{const l=o[o.length-1];if(l&&x[0]<l[1]){l[1]=x[0];if(l[1]<=l[0])o.pop();}o.push(x);});return o.slice(0,6000);};
+const pedEnd=(t,end)=>{const P=t.ped;if(!P||!P.length)return end;let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(P[m][0]<=end)lo=m;else hi=m-1;}return P[lo][0]<=end&&end<P[lo][1]?P[lo][1]:end;};
+/* pedal marks for the score, bar by bar: Ped. where it goes down, * where it comes up and stays up for a beat or more (a change of pedal is written as the next Ped. alone) */
+const pedMarks=(t,L,B,bars)=>{const P=t.ped,m={};if(!P||!P.length)return null;const put=(tk,text)=>{const b=Math.floor(tk/L);if(b<bars)(m[b]=m[b]||[]).push({pos:tk-b*L,text});};P.forEach((x,i)=>{put(x[0],'Ped.');const nx=P[i+1];if(!nx||nx[0]-x[1]>=B)put(Math.min(x[1],bars*L-1),'*');});return m;};
 const velOf=e=>clamp(e.v+(e.a||0),.05,1);
 /* swing: how many ticks later a notated place sounds. The off-beat eighth falls 2*sw ticks late and the sixteenths stay halfway on either side of it; triplet places (2, 4, 8, 10) stay even. */
 const swingLag=(t,sw)=>{if(!sw)return 0;const m=((t%TPQ)+TPQ)%TPQ;return m%3&&m%2===0?0:(m<=6?m:12-m)*sw/3;};
@@ -1428,7 +1437,7 @@ async function play(){
  PB.loading=false;if(fell)say('일부 악기 소리를 불러오지 못해 합성음으로 재생합니다.',1);
  const tr=Tone.getTransport();tr.stop();tr.cancel();tr.position=0;
  const sw=song.swing||0,s0=secAt(seg,st),pf=state.perf!==false,tt=t=>(secAt(seg,t)-s0+swingLag(t,sw)*segOf(seg,t).spt)/R;
- on.forEach(t=>{const v=bus.voices.get(t.uid);t.ev.forEach(e=>{if(e.t<st||e.t>=en)return;const o=pf&&e.o||0,a=tt(e.t)+o*segOf(seg,e.t).spt/R,b=(secAt(seg,Math.min(en,e.t+o+e.d*(pf&&e.l||1)))-s0)/R,dur=Math.max(.06,(b-a)*(e.fer?1.8:pf&&e.l?1:.94));tr.schedule(time=>v.play(e.p,dur,time,velOf(e)),Math.max(0,a));});});
+ on.forEach(t=>{const v=bus.voices.get(t.uid);t.ev.forEach(e=>{if(e.t<st||e.t>=en)return;const o=pf&&e.o||0,a=tt(e.t)+o*segOf(seg,e.t).spt/R,b=(secAt(seg,Math.min(en,pedEnd(t,e.t+o+e.d*(pf&&e.l||1))))-s0)/R,dur=Math.max(.06,(b-a)*(e.fer?1.8:pf&&e.l?1:.94));tr.schedule(time=>v.play(e.p,dur,time,velOf(e)),Math.max(0,a));});});
  if(state.metro){const B=beatT(song.ts),mk=metroClick();for(let t=Math.ceil(st/B)*B;t<en;t+=B){const acc=t%L===0;tr.schedule(time=>mk(time,acc),Math.max(0,tt(t)));}}
  const ducks=on.map(t=>bus.voices.get(t.uid).strip).filter(x=>x&&x.duck);if(ducks.length){const rel=Math.min(.4,33/(song.tempo*R));kickTicks(song,st,en).forEach(k=>tr.schedule(time=>ducks.forEach(x=>x.duck(time,rel)),Math.max(0,tt(k))));}
  const len=(secAt(seg,en)-s0)/R;tr.loop=$('#loop').checked&&!REC.on;tr.loopStart=0;tr.loopEnd=len;PB.clipNodes=[];
@@ -1590,7 +1599,7 @@ async function renderSong(song,prog,raw){
  if(on.some(t=>INST[t.inst].drum)&&!KITB&&!on.every(t=>!INST[t.inst].drum||smpNames(t.inst).every(x=>sets[x]))){try{await kitBuffers();}catch(e){}}
  const L=barT(song.ts),total=song.bars*L,seg=tempoMap(song),sw=song.swing||0,SR=44100,lead=.1,PRE=.05;
  const pf=state.perf!==false,tt=t=>Math.max(0,lead+secAt(seg,t)+swingLag(t,sw)*segOf(seg,t).spt);
- const notes=[];on.forEach((t,ti)=>t.ev.forEach(e=>{if(e.t>=total)return;const o=pf&&e.o||0,a=Math.max(0,tt(e.t)+o*segOf(seg,e.t).spt),b=lead+secAt(seg,Math.min(total,e.t+o+e.d*(pf&&e.l||1)));notes.push({ti,a,dur:Math.max(.06,(b-a)*(e.fer?1.8:pf&&e.l?1:.94)),p:e.p,v:velOf(e)});}));
+ const notes=[];on.forEach((t,ti)=>t.ev.forEach(e=>{if(e.t>=total)return;const o=pf&&e.o||0,a=Math.max(0,tt(e.t)+o*segOf(seg,e.t).spt),b=lead+secAt(seg,Math.min(total,pedEnd(t,e.t+o+e.d*(pf&&e.l||1))));notes.push({ti,a,dur:Math.max(.06,(b-a)*(e.fer?1.8:pf&&e.l?1:.94)),p:e.p,v:velOf(e)});}));
  const len=lead+secAt(seg,total)+3.2,N=Math.ceil(len*SR),mix=[new Float32Array(N),new Float32Array(N)],SEG=8,nseg=Math.ceil(len/SEG),kt=on.some(t=>t.fx&&t.fx.pm>0)?kickTicks(song,0,total).map(tt):[],rel=Math.min(.4,33/song.tempo);
  /* dry render in short segments: offline graphs keep every scheduled node alive to the end, so a whole-song graph grows too heavy */
  for(let k=0;k<nseg;k++){const s0=k*SEG,grp=notes.filter(n=>n.a>=s0&&n.a<s0+SEG);if(!grp.length)continue;
@@ -1835,7 +1844,7 @@ function centerRoll(){const tr=selTrack(),roll=$('#roll');if(!tr)return;const ro
 function instOptions(sel){return FORDER.map(f=>`<optgroup label="${FAM[f]}">${Object.entries(INST).filter(([k,x])=>x.fam===f).map(([k,x])=>`<option value="${k}"${k===sel?' selected':''}>${x.ko}</option>`).join('')}</optgroup>`).join('');}
 let FXOPEN=null;
 function trackRow(t,mode){const open=FXOPEN===mode+':'+t.uid,f=t.fx||{},roles=rolesFor(t.inst),mid=mode==='auto'?`<select class="role" data-k="role" aria-label="역할">${roles.map(r=>`<option value="${r}"${r===t.role?' selected':''}>${ROLES[r]}</option>`).join('')}</select>`:`<span class="role cnt">${t.ev.reduce((n,e)=>n+e.p.length,0)}음</span>`;
- return `<div class="trow${mode==='edit'&&t.uid===state.sel?' sel':''}${open?' fxo':''}" data-uid="${t.uid}" style="--c:${famCol(t.inst)}"><input type="checkbox" class="on" data-k="on" aria-label="켜기"${t.on?' checked':''}><select class="inst" data-k="inst" aria-label="악기">${instOptions(t.inst)}</select>${mid}<button class="del" data-k="del" type="button" aria-label="삭제">×</button><button class="solo" data-k="solo" type="button" aria-pressed="${t.solo?'true':'false'}" title="이 악기만 듣기 (솔로)" aria-label="솔로">S</button><div class="vol"><label>음량<input type="range" data-k="vol" min="-24" max="8" step="1" value="${t.vol||0}"></label><label>좌우<input type="range" data-k="pan" min="-1" max="1" step="0.1" value="${t.pan||0}" title="왼쪽 ↔ 오른쪽"></label><span class="tb"><button class="solo" data-k="mute" type="button" aria-pressed="${t.mute?'true':'false'}" title="소리만 끄기 (악보에는 남습니다)" aria-label="소리 끄기">M</button><button class="fxb" data-k="fx" type="button" aria-expanded="${open?'true':'false'}" aria-pressed="${t.fx?'true':'false'}" title="이펙트: 공간감, 메아리, 밝기, 드라이브, 펌핑">FX</button></span></div>${open?`<div class="fx">${[['sp','공간',0,Math.round((f.sp==null?.2:f.sp)*100),'리버브: 소리가 울리는 정도'],['ec','메아리',0,Math.round((f.ec||0)*100),'박자에 맞춰 되울리는 소리'],['tn','밝기',-100,Math.round((f.tn||0)*100),'왼쪽은 어둡게(로우패스), 오른쪽은 밝게'],['dr','드라이브',0,Math.round((f.dr||0)*100),'소리를 거칠게 찌그러뜨림'],['pm','펌핑',0,Math.round((f.pm||0)*100),'킥이 칠 때마다 눌렸다 올라오는 효과']].map(([k,ko,mn,v,tip])=>`<label title="${tip}">${ko}<input type="range" data-k="fx.${k}" min="${mn}" max="100" step="5" value="${v}"></label>`).join('')}<button class="btn" data-k="fxr" type="button">이펙트 지우기</button></div>`:''}</div>`;}
+ return `<div class="trow${mode==='edit'&&t.uid===state.sel?' sel':''}${open?' fxo':''}" data-uid="${t.uid}" style="--c:${famCol(t.inst)}"><input type="checkbox" class="on" data-k="on" aria-label="켜기"${t.on?' checked':''}><select class="inst" data-k="inst" aria-label="악기">${instOptions(t.inst)}</select>${mid}<button class="del" data-k="del" type="button" aria-label="삭제">×</button><button class="solo" data-k="solo" type="button" aria-pressed="${t.solo?'true':'false'}" title="이 악기만 듣기 (솔로)" aria-label="솔로">S</button><div class="vol"><label>음량<input type="range" data-k="vol" min="-24" max="8" step="1" value="${t.vol||0}"></label><label>좌우<input type="range" data-k="pan" min="-1" max="1" step="0.1" value="${t.pan||0}" title="왼쪽 ↔ 오른쪽"></label><span class="tb"><button class="solo" data-k="mute" type="button" aria-pressed="${t.mute?'true':'false'}" title="소리만 끄기 (악보에는 남습니다)" aria-label="소리 끄기">M</button>${mode==='edit'&&t.ped&&t.ped.length?`<button class="solo" data-k="ped" type="button" title="페달 ${t.ped.length}번 · 누르면 이 트랙의 페달을 지웁니다 (되돌리기 가능)" aria-label="페달 지우기">Ped×</button>`:''}<button class="fxb" data-k="fx" type="button" aria-expanded="${open?'true':'false'}" aria-pressed="${t.fx?'true':'false'}" title="이펙트: 공간감, 메아리, 밝기, 드라이브, 펌핑">FX</button></span></div>${open?`<div class="fx">${[['sp','공간',0,Math.round((f.sp==null?.2:f.sp)*100),'리버브: 소리가 울리는 정도'],['ec','메아리',0,Math.round((f.ec||0)*100),'박자에 맞춰 되울리는 소리'],['tn','밝기',-100,Math.round((f.tn||0)*100),'왼쪽은 어둡게(로우패스), 오른쪽은 밝게'],['dr','드라이브',0,Math.round((f.dr||0)*100),'소리를 거칠게 찌그러뜨림'],['pm','펌핑',0,Math.round((f.pm||0)*100),'킥이 칠 때마다 눌렸다 올라오는 효과']].map(([k,ko,mn,v,tip])=>`<label title="${tip}">${ko}<input type="range" data-k="fx.${k}" min="${mn}" max="100" step="5" value="${v}"></label>`).join('')}<button class="btn" data-k="fxr" type="button">이펙트 지우기</button></div>`:''}</div>`;}
 function renderTracks(){$('#aTracks').innerHTML=state.cfg.lineup.map(t=>trackRow(t,'auto')).join('');$('#eTracks').innerHTML=state.man.tracks.map(t=>trackRow(t,'edit')).join('');
  $('#trk').innerHTML=state.man.tracks.map(t=>`<option value="${t.uid}"${t.uid===state.sel?' selected':''}>${INST[t.inst].ko}${t.on?'':' (꺼짐)'}</option>`).join('');
  $('#legend').innerHTML=FORDER.filter(f=>autoSong&&autoSong.tracks.some(t=>t.on&&INST[t.inst].fam===f)).map(f=>`<span><i style="background:var(--${f})"></i>${FAM[f]}</span>`).join('');try{renderRecs();}catch(e){}}
@@ -1848,6 +1857,7 @@ function onTrackInput(e,mode){const row=e.target.closest('.trow');if(!row)return
  if(k==='mute'||k==='fxr'||(k&&k.startsWith('fx.'))){if(k==='mute')t.mute=!t.mute;else if(k==='fxr')delete t.fx;else{const fx={...(t.fx||{})},key=k.slice(3),v=+e.target.value/100;if(key==='sp'||v)fx[key]=v;else delete fx[key];const c=cleanFx(fx);if(c)t.fx=c;else delete t.fx;}
   if(autoSong&&mode==='auto'){const at=autoSong.tracks.find(x=>x.uid===t.uid);if(at){at.mute=t.mute;if(t.fx)at.fx=t.fx;else delete at.fx;}}if(k!=='mute'&&!k.startsWith('fx.')||k==='mute')renderTracks();else{const b=row.querySelector('.fxb');if(b)b.setAttribute('aria-pressed',t.fx?'true':'false');}save();replayHere();return;}
  if(mode==='edit')pushUndo();
+ if(k==='ped'){delete t.ped;say('이 트랙의 페달을 지웠습니다. 되돌리기로 되돌릴 수 있습니다.');}else
  if(k==='del'){list.splice(list.indexOf(t),1);if(mode==='edit'&&state.sel===t.uid)state.sel=(state.man.tracks[0]||{}).uid||null;}
  else if(k==='on')t.on=e.target.checked;else if(k==='role')t.role=e.target.value;
  else if(k==='inst'){const was=INST[t.inst].drum;t.inst=e.target.value;if(!rolesFor(t.inst).includes(t.role))t.role=rolesFor(t.inst)[0];if(mode==='edit'&&!!was!==!!INST[t.inst].drum)t.ev=[];}
@@ -1868,10 +1878,10 @@ function opPaste(){if(!CLIP)return;const song=state.man,L=barT(song.ts),at=Math.
  afterOp(`${at+1}마디부터 붙여넣었습니다.`);}
 function opClear(){const[a,b]=opRange(),L=barT(state.man.ts);pushUndo();opTracks().forEach(t=>cutRange(t,a*L,(b+1)*L));afterOp(`${a+1}~${b+1}마디를 비웠습니다.`);}
 function opInsert(){const[a,b]=opRange(),song=state.man,L=barT(song.ts),n=Math.min(b-a+1,MAXBARS-song.bars);if(n<=0){say('더 이상 마디를 늘릴 수 없습니다.',1);return;}pushUndo();const s=a*L;
- song.tracks.forEach(t=>{const out=[];t.ev.forEach(ev=>{if(ev.t>=s)out.push({...ev,t:ev.t+n*L});else if(ev.t+ev.d>s){out.push({...ev,d:s-ev.t});}else out.push(ev);});t.ev=out;});
+ song.tracks.forEach(t=>{const out=[];t.ev.forEach(ev=>{if(ev.t>=s)out.push({...ev,t:ev.t+n*L});else if(ev.t+ev.d>s){out.push({...ev,d:s-ev.t});}else out.push(ev);});t.ev=out;if(t.ped)t.ped=t.ped.map(x=>x[0]>=s?[x[0]+n*L,x[1]+n*L]:[x[0],Math.min(x[1],s)]).filter(x=>x[1]>x[0]);});
  song.bars+=n;['tchg','kchg','marks'].forEach(k=>(song[k]||[]).forEach(c=>{if(c.bar>=a)c.bar+=n;}));(song.chords||[]).forEach(c=>{if(c.t>=s)c.t+=n*L;});afterOp(`${a+1}마디 앞에 빈 마디 ${n}개를 넣었습니다.`);}
 function opDelete(){const[a,b]=opRange(),song=state.man,L=barT(song.ts),n=b-a+1;if(n>=song.bars){say('모든 마디를 지울 수는 없습니다.',1);return;}pushUndo();const s=a*L,e=(b+1)*L;
- song.tracks.forEach(t=>{const out=[];t.ev.forEach(ev=>{const z=ev.t+ev.d;if(z<=s)out.push(ev);else if(ev.t>=e)out.push({...ev,t:ev.t-n*L});else{if(ev.t<s)out.push({...ev,d:s-ev.t});if(z>e)out.push({...ev,t:s,d:z-e});}});t.ev=out.sort((x,y)=>x.t-y.t);});
+ song.tracks.forEach(t=>{const out=[];t.ev.forEach(ev=>{const z=ev.t+ev.d;if(z<=s)out.push(ev);else if(ev.t>=e)out.push({...ev,t:ev.t-n*L});else{if(ev.t<s)out.push({...ev,d:s-ev.t});if(z>e)out.push({...ev,t:s,d:z-e});}});t.ev=out.sort((x,y)=>x.t-y.t);if(t.ped){const pd=[];t.ped.forEach(x=>{if(x[1]<=s)pd.push(x);else if(x[0]>=e)pd.push([x[0]-n*L,x[1]-n*L]);else{if(x[0]<s)pd.push([x[0],s]);if(x[1]>e)pd.push([s,x[1]-n*L]);}});t.ped=pd.filter(x=>x[1]>x[0]);if(!t.ped.length)delete t.ped;}});
  song.bars-=n;['tchg','kchg','marks'].forEach(k=>{song[k]=(song[k]||[]).filter(c=>c.bar<a||c.bar>b).map(c=>c.bar>b?{...c,bar:c.bar-n}:c);});song.chords=(song.chords||[]).filter(c=>c.t<s||c.t>=e).map(c=>c.t>=e?{...c,t:c.t-n*L}:c);afterOp(`${a+1}~${b+1}마디를 삭제했습니다.`);}
 function afterOp(msg){if(PB.on)stop();syncEditUI();renderChanges();renderChords();sizeRoll();manChanged();say(msg+' 되돌리기로 되돌릴 수 있습니다.');}
 function renderChanges(){const s=state.man,list=[...(s.tchg||[]).map((c,i)=>({...c,k:'t',i})),...(s.kchg||[]).map((c,i)=>({...c,k:'k',i}))].sort((a,b)=>a.bar-b.bar);
@@ -2003,9 +2013,12 @@ function smoothVel(notes,L,midi,dy){const win=L*(dy?2:4),acc={};
   notes.forEach(n=>{const a=acc[Math.floor(n.t/win)],lv=LEVELS[lvIdx(a.reduce((s,v)=>s+v,0)/a.length)][1];n.v=lv;n.ac=clamp(n._v-lv,-lim,lim);delete n._v;delete n.g;});return;}
  notes.forEach(n=>{delete n.g;const w=Math.floor(n.t/win);(acc[w]=acc[w]||[]).push(n.a);});const lvF=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return midi?lvIdx(.12+m*.8):3;};notes.forEach(n=>{n.v=LEVELS[lvF(acc[Math.floor(n.t/win)])][1];});}
 const KK={major:[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],minor:[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]};
-function detectKey(notes){const h=new Array(12).fill(0);notes.forEach(n=>h[mod(n.p,12)]+=(n.d||1)*(n.a||.6)*(n.p<52?2:1));if(!h.some(v=>v>0))return'0,major';let best=null,bs=-1e9;
+/* KEYD.lam: how much the share of the notes' weight that lies in the key's scale counts beside the likeness to the key profile (two signatures a fifth apart differ in one note: B or B flat, F or F sharp;
+   the profiles blur that note among the other eleven). The raised seventh of a minor key counts as neither in nor out. */
+const KEYD={lam:.5},SCALE={major:[1,0,1,0,1,1,0,1,0,1,0,1],minor:[1,0,1,1,0,1,0,1,1,0,1,.5]};
+function detectKey(notes){const h=new Array(12).fill(0);notes.forEach(n=>h[mod(n.p,12)]+=(n.d||1)*(n.a||.6)*(n.p<52?2:1));if(!h.some(v=>v>0))return'0,major';let best=null,bs=-1e9;const tot=h.reduce((s,v)=>s+v,0);
  const corr=(a,b)=>{const ma=a.reduce((s,v)=>s+v,0)/12,mb=b.reduce((s,v)=>s+v,0)/12;let n=0,da=0,db=0;for(let i=0;i<12;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;}return n/Math.sqrt(da*db||1);};
- for(const mode of['major','minor'])for(let t=0;t<12;t++){const c=corr(h,KK[mode].map((_,i)=>KK[mode][mod(i-t,12)]));if(c>bs){bs=c;best=[t,mode];}}
+ for(const mode of['major','minor'])for(let t=0;t<12;t++){let inS=0;for(let i=0;i<12;i++)inS+=h[i]*(2*SCALE[mode][mod(i-t,12)]-1);const c=corr(h,KK[mode].map((_,i)=>KK[mode][mod(i-t,12)]))+KEYD.lam*inS/tot;if(c>bs){bs=c;best=[t,mode];}}
  const majPc=best[1]==='minor'?(best[0]+3)%12:best[0];return keyFromFifths(mod(majPc*7,12),best[1]);}
 function snapNotes(ns,ts,grid){const B=beatT(ts),C=B===18||B===6?6:12,TG=C===6?2:4,gnum=+grid||3,by={};ns.forEach(n=>{const k=Math.floor(n.tf/C);(by[k]=by[k]||[]).push(n.tf-k*C);});
  const gk={};Object.keys(by).forEach(k=>{if(grid!=='auto'){gk[k]=gnum;return;}const xs=by[k],er=g=>xs.reduce((s,x)=>s+Math.abs(x-Math.round(x/g)*g),0);
@@ -2013,7 +2026,7 @@ function snapNotes(ns,ts,grid){const B=beatT(ts),C=B===18||B===6?6:12,TG=C===6?2
  const sn=x=>{const k=Math.floor(x/C),g=gk[k]||gnum;return k*C+Math.round((x-k*C)/g)*g;};
  return ns.map(n=>{const t=Math.max(0,sn(n.tf)),g=gk[Math.floor(n.tf/C)]||gnum;let e=sn(n.tf+n.df);if(e<=t)e=t+g;let d=e-t;d=d>=36?Math.round(d/12)*12:d>=18?Math.round(d/6)*6:d;return{...n,t,d:Math.max(g,d)};});}
 function songFromParts(parts,o){const ts=normTS(o.ts),L=barT(ts);let last=0;parts.forEach(p=>p.notes.forEach(n=>last=Math.max(last,n.t+n.d)));const bars=clamp(Math.ceil(last/L)||1,1,MAXBARS),total=bars*L;
- const tracks=parts.filter(p=>p.notes.length).slice(0,24).map(p=>{const ns=p.notes.filter(n=>n.t<total).map(n=>({...n,d:Math.min(n.d,total-n.t)}));if(ns.some(n=>n.a!=null)&&!ns.some(n=>n.v!=null))smoothVel(ns,L,p.midi,o.dy);return{uid:newId(),inst:p.inst,on:true,vol:p.vol||0,role:p.role||rolesFor(p.inst)[0],ev:eventsFromNotes(ns,p.inst)};});
+ const tracks=parts.filter(p=>p.notes.length).slice(0,24).map(p=>{const ns=p.notes.filter(n=>n.t<total).map(n=>({...n,d:Math.min(n.d,total-n.t)}));if(ns.some(n=>n.a!=null)&&!ns.some(n=>n.v!=null))smoothVel(ns,L,p.midi,o.dy);const ped=cleanPed(p.ped,total);return{uid:newId(),inst:p.inst,on:true,vol:p.vol||0,role:p.role||rolesFor(p.inst)[0],ev:eventsFromNotes(ns,p.inst),...(ped.length?{ped}:{})};});
  return{v:2,key:o.key||detectKey(parts.flatMap(p=>p.notes)),ts,tempo:clamp((o.exact?Math.round(o.tempo*1000)/1000:Math.round(o.tempo*10)/10)||100,30,260),bars,swing:0,tchg:(o.tchg||[]).filter(c=>c.bar>0&&c.bar<bars),kchg:(o.kchg||[]).filter(c=>c.bar>0&&c.bar<bars),tracks};}
 function sendToEditor(song,label){if(!song||!song.tracks.length){say('옮길 음표를 찾지 못했습니다.',1);return;}pushUndo();state.man=song;state.sel=song.tracks[0].uid;IMPSONG=null;$('#impReview').hidden=true;CUR.tick=0;setMode('edit');say(label+' 직접 편집에서 고칠 수 있고, 되돌리기로 이전 악보를 다시 불러올 수 있습니다.');}
 const GMT=(()=>{const a=[];const put=(n,k)=>{while(a.length<=n)a.push(k);};[[3,'piano'],[5,'epiano'],[6,'harpsi'],[7,'clav'],[8,'celesta'],[9,'glock'],[10,'musicbox'],[11,'vibes'],[12,'marimba'],[13,'xylo'],[14,'tbells'],[15,'koto'],[18,'organ'],[19,'porgan'],[21,'accordion'],[22,'harmonica'],[23,'accordion'],[24,'ngtr'],[25,'agtr'],[26,'jgtr'],[27,'egtr'],[28,'mgtr'],[30,'dgtr'],[31,'egtr'],[32,'cbass'],[34,'ebass'],[35,'fbass'],[37,'slbass'],[39,'sbass'],[40,'violin'],[41,'viola'],[42,'cello'],[43,'cbassa'],[44,'trem'],[45,'pizz'],[46,'harp'],[47,'timpani'],[49,'strs'],[51,'sstr'],[52,'choir'],[53,'vocal'],[54,'choir'],[55,'strs'],[56,'trumpet'],[57,'trombone'],[58,'tuba'],[59,'mtrumpet'],[60,'horn'],[61,'brass'],[63,'sbrass'],[64,'ssax'],[65,'asax'],[66,'tsax'],[67,'bsax'],[68,'oboe'],[69,'ehorn'],[70,'bassoon'],[71,'clarinet'],[72,'piccolo'],[73,'flute'],[74,'recorder'],[76,'panflute'],[77,'shakuhachi'],[79,'ocarina'],[80,'chip'],[87,'lead'],[103,'pad'],[104,'sitar'],[105,'banjo'],[106,'shamisen'],[107,'koto'],[108,'kalimba'],[109,'bagpipe'],[110,'fiddle'],[111,'oboe'],[112,'glock'],[114,'steeldrum'],[115,'xylo'],[118,'timpani'],[127,'pad']].forEach(([n,k])=>put(n,k));return a;})();
@@ -2030,7 +2043,7 @@ async function importMidi(buf){await loadLib('midi');const MC=window.Midi&&(wind
  const kss=midi.header.keySignatures||[],key=kss[0]?keyOf(kss[0]):null,kchg=kss.slice(1).map(k=>({bar:Math.round(k.ticks/q/L),key:keyOf(k)})).filter(c=>c.key);
  const tps=midi.header.tempos||[],tchg=tps.slice(1).map(t=>({bar:Math.round(t.ticks/q/L),bpm:t.bpm}));
  const parts=[];midi.tracks.forEach(tk=>{if(!tk.notes.length)return;const drum=tk.instrument.percussion||tk.channel===9,byName=tk.name?guessInst(tk.name,0):'piano',inst=drum?(INST[byName]&&INST[byName].drum?byName:'drums'):(byName!=='piano'||/piano|피아노/i.test(tk.name||''))?byName:GM(tk.instrument.number);
-  const raw=tk.notes.map(n=>({tf:n.ticks/q,df:n.durationTicks/q,p:drum?normDrum(n.midi):n.midi,a:n.velocity}));parts.push({inst,midi:1,notes:snapNotes(raw,ts,'auto')});});
+  const raw=tk.notes.map(n=>({tf:n.ticks/q,df:n.durationTicks/q,p:drum?normDrum(n.midi):n.midi,a:n.velocity})),ped=[];let dn=null;((tk.controlChanges||{})[64]||[]).forEach(c=>{const on=c.value>=.5;if(on&&dn==null)dn=c.ticks/q;else if(!on&&dn!=null){ped.push([dn,c.ticks/q]);dn=null;}});parts.push({inst,midi:1,notes:snapNotes(raw,ts,'auto'),ped:drum?null:ped});});
  return songFromParts(parts,{tempo:(tps[0]||{}).bpm||120,ts,key,tchg,kchg});}
 
 /* ---------- import: MusicXML ---------- */
@@ -2174,14 +2187,14 @@ function lineNotes(path,F,O){const n=path.length,segs=[];let st=0,p=0;for(let i=
    mode 'top' (default): the highest moving line - a note under another note struck with it (a chord tone) or under a held note counts for little;
    mode 'loud': the most prominent line wherever it lies (a melody that runs below a counter-line or under high chords; a single recorded voice) */
 function melChain(raw,o){const lo=o.lo,hi=96,top=o.mode!=='loud',N=raw.filter(n=>n.p>=lo&&n.p<=hi&&n.a>=Math.min(.12,o.athr)).sort((a,b)=>a.s-b.s||b.p-a.p),n=N.length,ix=[],w=[];
- for(let i=0;i<n;i++){const x=N[i];if(x.a<o.athr)continue;let on=0,sus=0;for(let j=Math.max(0,i-80);j<Math.min(n,i+80);j++){const y=N[j];if(y===x||y.p<=x.p)continue;if(Math.abs(y.s-x.s)<=.045)on=Math.max(on,y.a);else if(y.s<x.s&&y.s+y.d>x.s+.06)sus=Math.max(sus,y.a);}
+ for(let i=0;i<n;i++){const x=N[i];if(x.a<o.athr&&!x.w)continue;let on=0,sus=0;for(let j=Math.max(0,i-80);j<Math.min(n,i+80);j++){const y=N[j];if(y===x||y.p<=x.p)continue;if(Math.abs(y.s-x.s)<=.045)on=Math.max(on,y.a);else if(y.s<x.s&&y.s+y.d>x.s+.06)sus=Math.max(sus,y.a);}
   const h=(x.p-lo)/(hi-lo);ix.push(i);w.push(top?Math.pow(x.a,.8)*Math.pow(Math.min(x.d,.4),.1)*(1+4.5*h)*(on>=x.a*.6?.15:1)*(sus>=x.a*.6?.35:1):x.a*Math.sqrt(Math.min(x.d,1.2))*(1+h)*(on>=x.a||sus>=x.a?1:1.3));}
  const m=ix.length;if(!m)return[];const best=new Float64Array(m),from=new Int32Array(m).fill(-1),lp1=top?1.5:.6,oc=top?.5:0,pb=new Int32Array(m);/* pb[r]: where the best line so far ends, among notes 0..r */
  for(let q=0;q<m;q++){let b=0,bf=-1;const xi=N[ix[q]];for(let r=q-1;r>=0;r--){const xj=N[ix[r]];if(xi.s-xj.s>=4){/* after a long rest the line picks up from the best one before it */const k=pb[r],v=best[k]-.3;if(v>b){b=v;bf=k;}break;}if(xi.s-xj.s<.06)continue;if(xi.s<xj.s+xj.d*.5&&xi.s-xj.s<.25)continue;
    const lp=Math.abs(xi.p-xj.p),v=best[r]-lp1*Math.max(0,lp-2)/12-(lp>=12?oc:0)-.15*Math.min(2,Math.max(0,xi.s-(xj.s+xj.d)));if(v>b){b=v;bf=r;}}best[q]=w[q]+b;from[q]=bf;pb[q]=q&&best[pb[q-1]]>=best[q]?pb[q-1]:q;}
  let k=0;for(let q=1;q<m;q++)if(best[q]>best[k])k=q;const out=[];while(k>=0){out.push({...N[ix[k]]});k=from[k];}out.reverse();
  for(let i=0;i+1<out.length;i++){const a=out[i],b=out[i+1];if(a.s+a.d>b.s||b.s-(a.s+a.d)<.5)a.d=b.s-a.s;}return out;}
-function extractParts(thr,mlo){const raw=IMP.raw.map(n=>({s:n.startTimeSeconds,d:n.durationSeconds,p:n.pitchMidi,a:n.amplitude,l:n.loud}));
+function extractParts(thr,mlo){const raw=IMP.raw.map(n=>({s:n.startTimeSeconds,d:n.durationSeconds,p:n.pitchMidi,a:n.amplitude,l:n.loud,w:n.weak?1:0}));
  /* with the voice separated, the melody is the sung line itself and nothing of it has to be taken out of the accompaniment */
  const vox=IMP.vraw?IMP.vraw.map(n=>({s:n.startTimeSeconds,d:n.durationSeconds,p:n.pitchMidi,a:n.amplitude,l:n.loud})):null,mel=vox?melChain(vox,{lo:36,athr:thr-.12,mode:'loud'}):melChain(raw,{lo:mlo,athr:thr-.17,mode:IMP.o.melMode});
  if(!IMP.bass){const Fb=IMP.Fb||IMP.F,Ob=IMP.Fb?IMP.Ob:IMP.O,sg=IMP.Fb&&IMP.bseg||IMP.seg;/* the bass layer's own frames when the recording was separated */IMP.bass=lineNotes(lineTrack(Fb,28,55,{thr:.3,hb:-.8,jump:2.5,cs:.6,cv:2.5}),Fb,Ob);if(sg){const L=noteLoud(sg,IMP.bass.map(n=>n.s),IMP.bass.map(n=>n.p));IMP.bass.forEach((n,i)=>{n.l=isNaN(L[i])?null:L[i];});IMP.bass=audibleNotes(IMP.bass,'l');}}const bas=IMP.bass;
@@ -2504,6 +2517,12 @@ function beatFeat(bt){const nb=bt.length,low=new Float32Array(nb),bass=new Float
 function meterOf(s){const n=s.length,ac=l=>{let a=0,c=0;for(let k=0;k+l<n;k++){a+=s[k]*s[k+l];c++;}return c?a/c:0;},r2=ac(2),r3=ac(3),r4=ac(4),r6=ac(6),r8=ac(8);
  const m=n>=12&&(r3+r6)/2>Math.max((r4+r8)/2,r2)+.15?3:4,ph=[];for(let p=0;p<m;p++){let a=0,c=0;for(let k=p;k<n;k+=m){a+=s[k];c++;}ph.push(c?a/c:-9);}
  return{m,down:ph.indexOf(Math.max(...ph)),r:[r2,r3,r4,r6,r8].map(v=>+v.toFixed(2)),ph:ph.map(v=>+v.toFixed(2))};}
+/* A backbeat cannot be the first beat of the bar. dd: the drum strokes; meter: what the beats themselves said (four to the bar, ph: how much each of the four phases feels like a first beat).
+   Where at least eight snare strokes sit on the beats and both the phase the bar begins on and the one two beats later hold three tenths of them or more, the bar moves by one beat,
+   to whichever neighbour the other evidence likes better. One snare to the bar (half-time, a one-drop) says nothing here. */
+function drumDown(dd,meter){const bt=IMP.bt0;if(!dd||!bt||bt.length<16||!meter||meter.m!==4)return false;const S=new Float64Array(4);let j=0,tot=0;
+ dd.st.forEach(h=>{if(![38,37,39].includes(h.p))return;while(j+1<bt.length&&Math.abs(bt[j+1]-h.s)<=Math.abs(bt[j]-h.s))j++;const per=j+1<bt.length?bt[j+1]-bt[j]:bt[j]-bt[j-1];if(Math.abs(bt[j]-h.s)<=.2*per){S[mod(j-IMP.o.down,4)]++;tot++;}});
+ if(tot<8||S[0]<.3*tot||S[2]<.3*tot)return false;const ph=meter.ph||[],a=mod(IMP.o.down+1,4),b=mod(IMP.o.down+3,4);IMP.o.down=ph[b]>ph[a]?b:a;return true;}
 /* swing: off-beat notes that sit late (about two thirds of the beat) instead of half way */
 function beatFracs(bt){const fr=[];let j=0;IMP.raw.filter(n=>n.amplitude>=.35).sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds).forEach(n=>{const s=n.startTimeSeconds;while(j+2<bt.length&&bt[j+1]<=s)j++;if(s<bt[j]||s>=bt[j+1])return;fr.push((s-bt[j])/(bt[j+1]-bt[j]));});return fr;}
 /* compound time (6/8, 9/8): the beat divides in three and the middle third is played too - swing skips it */
@@ -2568,7 +2587,7 @@ function buildImport(){const o=IMP.o;if(!IMP.raw)return null;const ns=cleanNotes
   parts=[{inst:o.mel,notes:conv(ex.mel),role:'melody'},{inst:o.acc,notes:conv(ex.acc),role:ar.includes('chords')?'chords':ar[0]},{inst:o.bass,notes:conv(ex.bas,true),role:'bass'}];
   if(o.drums&&IMP.D&&IMP.seg){const nst=Math.max(0,Math.floor(tick(dur)/3)),hits=drumMerge(drumPattern(IMP.D,j=>tsec(j*3),nst,Math.max(1,Math.round(L/3)),bpb,IMP.DP,!!IMP.dlay),IMP.dlay?IMP.dd:null,j=>tsec(j*3),nst);if(hits.length)parts.push({inst:KITS.includes(o.kit)?o.kit:'drums',role:'drums',notes:hits.map(h=>({t:h.j*3,d:3,p:h.p,v:clamp((h.p===42?.5:.75)*10**(DYN.k*clamp(h.g||0,-24,12)/20),.12,1)}))});}
   if(IMP.mix)parts.forEach(p=>{if(IMP.mix[p.role]!=null)p.vol=IMP.mix[p.role];});}
- else{const q=conv(ns);parts=o.split==='piano'?[{inst:'piano',notes:q,role:'chords'}]:[{inst:o.one,notes:q,role:'melody'}];}
+ else{const q=conv(ns);parts=o.split==='piano'?[{inst:'piano',notes:q,role:'chords',ped:IMP.tk&&IMP.ped?IMP.ped.map(x=>[Math.round(tick(x[0])),Math.round(tick(x[1]))]).filter(x=>x[1]-x[0]>=3)/* a dab at the pedal shorter than a sixteenth is left out */:null}]:[{inst:o.one,notes:q,role:'melody'}];}
  /* dynamics fitted to the recording: what the comparison asked for at each place (dynC, over the recording's time) is added to every note's own level; the depth D is the smallest that holds the range */
  const dC=o.dyn!==false&&IMP.dynC?IMP.dynC:null;let dy=null;
  if(dC){const cAt=t=>lerpAt(dC.t,dC.d,tsec(t)),G=[];parts.forEach(p=>{if(INST[p.inst].drum){p.notes.forEach(n=>{n.v=clamp(n.v*10**(cAt(n.t)/20),.05,1);});return;}noteDb(p.notes);p.notes.forEach(n=>{n.g+=cAt(n.t);G.push(n.g);});});
@@ -2592,7 +2611,7 @@ const MDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=i
  async get(k){const db=await this.open();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('m','readonly'),q=t.objectStore('m').get(k);t.oncomplete=()=>res(q.result||null);t.onerror=()=>res(null);}catch(e){res(null);}});},
  async put(k,v){const db=await this.open();if(!db)return false;return new Promise(res=>{try{const t=db.transaction('m','readwrite');t.objectStore('m').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false);}catch(e){res(false);}});}};
 function stemsGate(){const c=$('#impStems'),ok=STEM4.scn||!!STEM4.htd;if(!STEM4.htd)STEM4.use='scn';else if(!STEM4.scn)STEM4.use='htd';
- c.disabled=!ok;if(!ok)c.checked=false;$('#impStemsAgreeF').hidden=!c.checked;$('#impStemsUseF').hidden=!(STEM4.scn&&STEM4.htd);$('#impStemsUse').value=STEM4.use;$('#impStemsQF').hidden=!ok||STEM4.use!=='scn';
+ c.disabled=!ok;if(!ok)c.checked=false;$('#impStemsAgreeF').hidden=!c.checked;$('#impVoxF').hidden=!c.checked;$('#impStemsUseF').hidden=!(STEM4.scn&&STEM4.htd);$('#impStemsUse').value=STEM4.use;$('#impStemsQF').hidden=!ok||STEM4.use!=='scn';
  $('#impStemsNote').textContent=!ok?'원곡 소리를 가르는 모델을 불러오지 못했습니다. 새로 고친 뒤 다시 해 보세요.':STEM4.use==='htd'?'가르는 모델: htdemucs (넣어 둔 파일) · 처리하는 동안 메모리를 3GB쯤 씁니다.':'가르는 모델: SCNet (Copyright (c) 2024 starrytong, MIT 라이선스) · 처음 한 번 17MB를 받고, 처리하는 동안 메모리를 2GB쯤 씁니다.';}
 /* a supplied htdemucs file: test builds keep one next to the page (window.__SEP4), otherwise the one given earlier in this browser */
 async function sep4Probe(){let h=null;if(window.__SEP4){try{const r=await fetch('sep4/htd.json');if(r.ok)h='site';}catch(e){}}if(!h){try{if(await MDB.get('htd'))h='local';}catch(e){}}STEM4.htd=h;stemsGate();}
@@ -2660,7 +2679,7 @@ async function autoMix(prog=()=>{},opt={}){IMP.mix=null;const song=IMPSONG,o=IMP
  const rows=MIXB.length-1,O=bandCells(IMP.seg,22050,tO),wb=new Float64Array(rows);let wmax=0;for(let b=0;b<rows;b++){let s=0;for(let c=0;c<nc;c++)s+=O[b*nc+c];wb[b]=s/nc;wmax=Math.max(wmax,wb[b]);}
  if(!(wmax>0))return null;for(let b=0;b<rows;b++){const w=1/Math.max(wb[b],wmax*1e-3);for(let c=0;c<nc;c++)O[b*nc+c]*=w;wb[b]=w;}
  const cache={},PF={},part=async(t,inst)=>{const k=t.role+':'+inst;if(cache[k])return cache[k];if(IMP.stop)throw new Error('stopped');const ev=t.ev.filter(e=>e.t>=a&&e.t<z).map(e=>({...e,t:e.t-a,d:Math.min(e.d,z-e.t)}));if(!ev.length)return cache[k]=null;
-   const r=await renderSong({v:2,key:song.key,ts:song.ts,tempo:song.tempo,bars:nb,swing:song.swing||0,dyn:song.dyn,tune:song.tune,tchg:[],kchg:[],tracks:[{...t,inst,vol:0,pan:0,solo:false,on:true,mute:false,ev}]},()=>{},true),m=new Float32Array(r.mix[0].length);for(let i=0;i<m.length;i++)m[i]=.5*(r.mix[0][i]+r.mix[1][i]);
+   const r=await renderSong({v:2,key:song.key,ts:song.ts,tempo:song.tempo,bars:nb,swing:song.swing||0,dyn:song.dyn,tune:song.tune,tchg:[],kchg:[],tracks:[{...t,inst,vol:0,pan:0,solo:false,on:true,mute:false,ev,ped:t.ped?t.ped.map(x=>[Math.max(0,x[0]-a),x[1]-a]).filter(x=>x[1]>x[0]):undefined}]},()=>{},true),m=new Float32Array(r.mix[0].length);for(let i=0;i<m.length;i++)m[i]=.5*(r.mix[0][i]+r.mix[1][i]);
    if(t.role==='bass')PF[k]=lowProfile(m,r.SR);const M=bandCells(m,r.SR,tR);for(let b=0;b<rows;b++)for(let c=0;c<nc;c++)M[b*nc+c]*=wb[b];return cache[k]=M;};
  const trs=song.tracks,dr=opt.kits===false?null:trs.find(t=>INST[t.inst].drum),bs0=bassC.length?trs.find(t=>t.role==='bass'&&(bassC.includes(t.inst)||(IMP.bseg&&BASSL.includes(t.inst)))):null,smp=state.snd==='sample',cand={kit:{},bass:{}};let step=0;const steps=trs.length+(dr&&smp?KITS.length-1:0)+(bs0?bassC.length+(IMP.bseg?BASSL.length:0):0),tick=()=>prog(Math.min(1,++step/steps));
  const base=[];for(const t of trs){const M=await part(t,t.inst);tick();if(M)base.push({t,inst:t.inst,M});}if(base.length<2)return null;
@@ -2713,7 +2732,27 @@ async function modelNotes(an,prog,stop){await loadLib('tf');IMP.Fb=IMP.Ob=IMP.bs
   out=await Transcriber.evaluate(model,x,p=>prog(p,'조율을 맞춰 다시 받아 적는 중'),stop);}
  IMP.rate=rate;IMP.cents=rate===1?0:cents;
  IMP.raw=Transcriber.notes(out,{onset:.5,frame:.3,minLen:4});IMP.raw.forEach(n=>{n.startTimeSeconds=Math.max(0,n.startTimeSeconds*rate-NOTE_LAG);n.durationSeconds*=rate;});
- IMP.F=out.frames.map(r=>Float32Array.from(r));IMP.O=out.onsets.map(r=>Float32Array.from(r));out.frames=out.onsets=out.contours=null;IMP.raw=healNotes(IMP.raw,IMP.O,HEAL,rate);}
+ IMP.F=out.frames.map(r=>Float32Array.from(r));IMP.O=out.onsets.map(r=>Float32Array.from(r));out.frames=out.onsets=out.contours=null;onsetStarts(IMP.raw,IMP.F,IMP.O,rate);IMP.raw=weakNotes(IMP.raw,IMP.F,IMP.O,rate);IMP.raw=healNotes(IMP.raw,IMP.O,HEAL,rate);}
+/* The note model marks a beginning at once (a peak in its onset output), but on a voice, a bow or a reed its view of the pitch itself (the frame output) climbs slowly. The note builder gives a beginning 11 frames (0.13 s)
+   to reach the frame threshold and otherwise drops it; the note then starts only where the pitch got strong, 0.1-0.3 s late. Where an onset peak of the same pitch lies shortly before a note's start,
+   with the pitch in view all the way from it and no earlier note of that pitch in between, the note begins there. on: the peak's height, fl: 'in view', back: how far back (s), min: only moves of at least this (the mechanism costs 0.13 s or more; struck notes stay put), low: frames under the threshold among the 11 after the peak */
+const OST={use:true,on:.5,fl:.12,back:.33,min:.09,low:6};
+function onsetStarts(raw,F,O,rate=1){if(!OST.use||!raw||!F||!O)return 0;const last={};let moved=0;
+ raw.slice().sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds).forEach(n=>{const k=n.pitchMidi-21,s=n.startTimeSeconds,lim=last[n.pitchMidi]==null?-1:last[n.pitchMidi];last[n.pitchMidi]=Math.max(lim,s+n.durationSeconds);if(k<0||k>87)return;
+  const fs=Math.min(F.length-1,bpFrame((s+NOTE_LAG)/rate)),f0=Math.max(1,bpFrame(Math.max(0,s-OST.back+NOTE_LAG)/rate));let best=-1;
+  for(let j=fs-2;j>=f0;j--){if(F[j][k]<OST.fl)break;const v=O[j][k];if(v>=OST.on&&v>=O[j-1][k]&&v>=O[j+1][k]){/* the builder's reason for dropping it: the pitch below its threshold for most of the 11 frames after */let lowN=0;for(let i=j+1;i<=Math.min(F.length-1,j+11);i++)if(F[i][k]<.3)lowN++;if(lowN>=OST.low)best=j;}}
+  if(best<0)return;const ns=Math.max(0,BPT(best)*rate-NOTE_LAG);/* a beginning that an earlier note of this pitch still covers is that note's own, or a re-attack inside it */if(lim>ns-.02)return;if(ns<s-OST.min){n.durationSeconds+=s-ns;n.startTimeSeconds=ns;moved++;}});
+ return moved;}
+/* A beginning the model marked clearly (an onset peak of at least on) with no note at it: its pitch stayed under the builder's threshold. If the pitch is in view after it (at least fl, on average mf) for len frames or more,
+   it becomes a note flagged weak, as long as the pitch stays in view (tol frames under fl end it) or until the next note of that pitch. Not where a note of that pitch begins nearby or is sounding. */
+const WKN={use:true,on:.45,fl:.15,mf:.17,len:8,tol:3,max:260};
+function weakNotes(raw,F,O,rate=1){if(!WKN.use||!raw||!F||!O)return raw;const nF=F.length,by=new Map();raw.forEach(n=>{let a=by.get(n.pitchMidi);if(!a)by.set(n.pitchMidi,a=[]);a.push([bpFrame((n.startTimeSeconds+NOTE_LAG)/rate),bpFrame((n.startTimeSeconds+n.durationSeconds+NOTE_LAG)/rate)]);});const add=[];
+ for(let k=0;k<88;k++){const own=(by.get(k+21)||[]).sort((a,b)=>a[0]-b[0]);let oi=0,busy=-1;
+  for(let j=2;j<nF-WKN.len-1;j++){if(j<=busy)continue;const v=O[j][k];if(v<WKN.on||v<O[j-1][k]||v<O[j+1][k])continue;while(oi<own.length&&own[oi][1]<j-2)oi++;
+   /* a note of this pitch beginning nearby or sounding here */if(oi<own.length&&own[oi][0]<=j+4)continue;const stop=Math.min(nF-1,j+WKN.max,oi<own.length?own[oi][0]-1:nF-1);
+   let i=j+1,low=0,lastUp=j,s=0;for(;i<=stop&&low<WKN.tol;i++){const f=F[i][k];if(f<WKN.fl)low++;else{low=0;lastUp=i;}}const L=lastUp-j;if(L<WKN.len)continue;for(let q=j+1;q<=lastUp;q++)s+=F[q][k];const mf=s/L;if(mf<WKN.mf)continue;
+   add.push({startTimeSeconds:Math.max(0,BPT(j)*rate-NOTE_LAG),durationSeconds:(BPT(lastUp+1)-BPT(j))*rate,pitchMidi:k+21,amplitude:mf,weak:1});busy=lastUp;}}
+ return add.length?raw.concat(add).sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds):raw;}
 /* ---------- import: the singing voice apart from the accompaniment ----------
    Spleeter's two-stem U-Net (vocals / accompaniment) run with ONNX Runtime. The model was trained on 44.1 kHz audio with a 4096/1024 transform;
    at 22.05 kHz a 2048/512 transform covers the same 0-11 kHz grid, so everything here stays at the sample rate of the note model. */
@@ -2985,7 +3024,16 @@ async function analyzeMedia(){
     if(!useH)SCN.step=four?.5:[.25,.5,.9].includes(+$('#impStemsQ').value)?+$('#impStemsQ').value:.25;st4=await(useH?separate4:separateScn)([L,R],p=>setProg(.02+p*.1,`원곡 소리를 드럼·베이스·나머지·보컬로 가르는 중 ${Math.round(p*100)}%`),()=>IMP.stop);
     const vm=new Float32Array(n44),bm=new Float32Array(n44),v=st4.vocals;for(let i=0;i<n44;i++){const s=.5*(v[0][i]+v[1][i]);vm[i]=s;bm[i]=.5*(L[i]+R[i])-s;}voc=await toRate(vm,sr,22050,pcm.length);band=await toRate(bm,sr,22050,pcm.length);
     {const mono=k=>{const a=st4[k],o=new Float32Array(n44);for(let i=0;i<n44;i++)o[i]=.5*(a[0][i]+a[1][i]);return o;};lay={dr:await toRate(mono('drums'),sr,22050,pcm.length),ba:await toRate(mono('bass'),sr,22050,pcm.length),ot:await toRate(mono('other'),sr,22050,pcm.length)};}
-    const vs=vocalShare(voc,pcm);sung=vs.share>=.2&&vs.on>=4;if(!sung)voc=band=null;}
+    const vs=vocalShare(voc,pcm);sung=vs.share>=.2&&vs.on>=4;if(!sung)voc=band=null;
+    /* the voice layer that will be heard: the voice model's own voice, held against the four-way separator's and cleaned, as the vocals tab does at its best setting (measured on sung pieces with the voice known:
+       voice 11.7 -> 13.4 dB against everything else, backing under the voice 20.6 -> 25.7 dB down, between the phrases -24 -> -70 dB). What the four-way voice held beyond it joins the 'rest' layer, so the layers
+       still add up to the recording. The notes are taken down from the four-way voice as before. */
+    if(sung&&keep4&&$('#impVoxQ').checked){try{const pgv=(a,b,t)=>p=>setProg(.12,`${t} ${Math.round((a+(b-a)*p)*100)}%`),stp=()=>IMP.stop,T='보컬 층을 보컬 모델로 다시 가르는 중';let vv=null;
+      if(VX.ft!==false){try{vv=await separateMdx([L,R],pgv(0,.85,T),stp,{model:'vocft',load:p=>setProg(.12,`보컬 모델을 불러오는 중 ${Math.round(p*100)}%`)});}catch(e){if(e&&e.message==='stopped')throw e;if(e&&e.message==='sep model')VX.ft=false;vv=null;}}
+      if(!vv)vv=await separateMdx([L,R],pgv(0,.85,T),stp,{model:'mdx',neg:true});
+      vv=await cleanVoice(vv,st4.vocals,[L,R],pgv(.85,1,T),stp);
+      for(let c=0;c<2;c++){const o=st4.other[c],s0=st4.vocals[c],x=vv[c];for(let i=0;i<n44;i++)o[i]+=s0[i]-x[i];}st4.vocals=vv;}
+     catch(e){if(e&&e.message==='stopped')throw e;sepNote+=' 보컬 층을 다시 가르지 못해 처음 가른 그대로 두었습니다.';}}}
    catch(e){if(e&&e.message==='stopped')throw e;if(!useH&&e&&e.message==='nomodel'){STEM4.scn=false;stemsGate();}st4=null;lay=null;voc=band=null;sung=null;sepNote=e&&e.message==='plain'?'':four?' 넷으로 가르는 모델을 쓰지 못해 노래만 갈라서 받아 적었습니다.':' 원곡 소리를 가르는 모델을 쓰지 못해 이번에는 악보만 받아 적었습니다.';}}
   if(!st4&&$('#impSep').checked){const pg=p=>setProg(.02+p*.1,`노래와 반주를 가르는 중 ${Math.round(p*100)}%`),stp=()=>IMP.stop;setProg(.01,'노래와 반주를 가르는 모델을 불러오는 중');
    /* the strong separator works on the recording at its own rate; both stems then go to the note model's rate */
@@ -3002,7 +3050,7 @@ async function analyzeMedia(){
    const g=tags0?tagGroups(tags0):null,r0=rmsOf(pcm)||1e-9;layD=rmsOf(lay.dr)>=.03*r0;layB=rmsOf(lay.ba)>=.03*r0;
    const drS=rmsOf(lay.dr)>=.18*r0;/* a drum layer within 15 dB of the whole: drums (or a stomp) are there whatever the tags say */
    if(!(g&&(g.drums>=.02||drS||g.ebass>=.05||g.cbass>=.05||Math.max(tags0[239],tags0[245],tags0[240],tags0[241])>=.08)&&Math.max(tags0[237],g.orch)<.09)||!(layD||layB))lay=null;/* not an orchestra: its timpani and basses are not what the separator was taught, and nothing was measured there */
-   else{lay.kit=drS&&g.drums>=.008;const base=voc?band:pcm,h=new Float32Array(pcm.length);for(let i=0;i<h.length;i++)h[i]=base[i]-(layD?lay.dr[i]:0)-(layB?lay.ba[i]:0);if(rmsOf(h)>=.05*r0){if(voc)band=h;else hear=norm(h);}else lay=null;}}
+   else{lay.kit=drS&&g.drums>=.008;lay.drS=drS;const base=voc?band:pcm,h=new Float32Array(pcm.length);for(let i=0;i<h.length;i++)h[i]=base[i]-(layD?lay.dr[i]:0)-(layB?lay.ba[i]:0);if(rmsOf(h)>=.05*r0){if(voc)band=h;else hear=norm(h);}else lay=null;}}
   setProg(.13,'음 인식 모델을 불러오는 중');
   if(voc){if(!band){band=new Float32Array(pcm.length);for(let i=0;i<band.length;i++)band[i]=pcm[i]-voc[i];}await modelNotes(norm(band),(p,t)=>setProg(.14+p*.34,`반주: ${t} ${Math.round(p*100)}%`),()=>IMP.stop);setLoud(IMP.raw,band);IMP.raw=audibleNotes(IMP.raw);slowStarts(IMP.raw,band,IMP.rate);
    IMP.vraw=await voiceNotes(norm(voc),(p,t)=>setProg(.48+p*.29,`${t} ${Math.round(p*100)}%`),()=>IMP.stop);if(!IMP.vraw.length){IMP.vraw=null;sung=false;}else{setLoud(IMP.vraw,voc);IMP.vraw=audibleNotes(IMP.vraw);}}
@@ -3018,12 +3066,13 @@ async function analyzeMedia(){
     if(raw.length>=8){setLoud(raw,an);IMP.raw=raw;IMP.tk=1;IMP.ped=ns.filter(z=>z.p===-64).map(z=>[z.s*R,z.e*R]);}}
    catch(e){if(e&&e.message==='stopped')throw e;tkNote=' 피아노 전용 모델을 쓰지 못해 기본 모델로 받아 적었습니다.';if(e&&(e.message==='nomodel'||e.message==='sep model')){$('#impPiano').checked=false;$('#impPiano').disabled=true;tkNote=' 이 환경에는 피아노 전용 모델이 들어 있지 않아 기본 모델로 받아 적었습니다.';}}}
   setProg(.78,'박자를 찾는 중');await new Promise(r=>setTimeout(r,0));const info=analyzeFrom(an,pcm);let ip=null;
-  const layKit=!!(lay&&layD&&lay.kit);IMP.dd=null;if(lay&&layD){const od=onsetBands(norm(lay.dr));IMP.D=od.D;IMP.DP=od.P;IMP.dlay=1;
+  const layKit=!!(lay&&layD&&lay.kit),layDr=!!(lay&&layD&&lay.drS);IMP.dd=null;if(lay&&layD){const od=onsetBands(norm(lay.dr));IMP.D=od.D;IMP.DP=od.P;IMP.dlay=1;
    /* the drum layer in detail: which sounds, where (toms, crashes, side stick or clap) */
-   try{setProg(.81,'드럼을 자세히 듣는 중');const det=await drumDetail(lay.dr,()=>new Promise(r=>setTimeout(r,0)),[lay.ba,lay.ot]);if(IMP.stop)throw new Error('stopped');IMP.dd=det?drumStrokes(det):null;}catch(e){if(e&&e.message==='stopped')throw e;IMP.dd=null;}}IMP.lay=lay?1:0;lay=null;
+   try{setProg(.81,'드럼을 자세히 듣는 중');const det=await drumDetail(lay.dr,()=>new Promise(r=>setTimeout(r,0)),[lay.ba,lay.ot]);if(IMP.stop)throw new Error('stopped');IMP.dd=det?drumStrokes(det):null;if(IMP.dd&&!info.comp)drumDown(IMP.dd,info.meter);}catch(e){if(e&&e.message==='stopped')throw e;IMP.dd=null;}}IMP.lay=lay?1:0;lay=null;
   try{setProg(.82,'어떤 악기인지 알아보는 중');IMP.tags=tags0||await INSTM.tags(an,p=>setProg(.82+p*.15,`어떤 악기인지 알아보는 중 ${Math.round(p*100)}%`),()=>IMP.stop);const ex0=extractParts(.42,40);ip=pickInst(IMP.tags,polyOf(IMP.raw),{mel:median(ex0.mel.map(n=>n.p)),bass:median(ex0.bas.map(n=>n.p))},sung);}catch(e){if(e&&e.message==='stopped')throw e;IMP.tags=null;}
   $('#iTags').textContent=ip&&ip.list.length?'들린 악기(추정, 큰 순서): '+ip.list.map(x=>x[0]).join(' · '):ip?'':'악기를 알아보지 못해 기본 악기로 정리했습니다.';
-  if(ip&&layKit)ip.drums=true;if(IMP.dd&&KITOF[IMP.dd.kit])IMP.o.kit=KITOF[IMP.dd.kit];
+  /* a kit the tags did not name (side stick, brushes): kick and snare both struck eight times or more, in a drum layer that carries a good part of the sound */
+  const ddKit=!!(IMP.dd&&layDr&&IMP.dd.st.filter(h=>h.p===36).length>=8&&IMP.dd.st.filter(h=>[38,37,39].includes(h.p)).length>=8);if(ip&&(layKit||ddKit))ip.drums=true;if(IMP.dd&&KITOF[IMP.dd.kit])IMP.o.kit=KITOF[IMP.dd.kit];
   Object.assign(IMP.o,ip?{split:ip.split,mel:ip.mel,acc:ip.acc,bass:ip.bass,one:ip.one,drums:ip.drums,mlo:ip.mlo,melMode:'top'}:{split:'smart',drums:false,mlo:48,melMode:'top',...(IMP.vraw?{mel:'vocal'}:{})});
   IMP.tuneC=fineTune(pcm);IMP.steady=!!info.steady;if(st4&&!keep4)st4=null;if(st4){keepStems(st4,44100,!!IMP.vraw);st4=null;{let s=0;for(let i=0;i<pcm.length;i++)s+=pcm[i]*pcm[i];IMP.stemDb=clamp(-19-10*Math.log10(s/pcm.length+1e-20),-30,30);}}renderStems();syncImportUI();$('#impReview').hidden=false;refreshImport();let mixed=null,dynS=null;
   try{setProg(.96,'파트 음량을 원곡에 맞추는 중');mixed=await autoMix(p=>setProg(.96+p*.02,`파트 음량을 원곡에 맞추는 중 ${Math.round(p*100)}%`),{bass:BASSC});if(mixed)refreshImport();}catch(e){IMP.mix=null;}/* stopped or failed here: the transcription itself is complete, only the levels stay even */
@@ -3136,7 +3185,7 @@ function init(data){
  $('#map').parentElement.addEventListener('click',e=>{const cv=$('#map'),g=cv._geo;if(!g||!autoSong)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(x<g.left)return;const t=(x-g.left)/(g.W-g.left-g.right)*g.total,L=barT(autoSong.ts);PB.start=Math.floor(t/L)*L;movePlayhead();posLabel();if(PB.on)stop();play();});
  // edit
  $('#eTracks').addEventListener('change',e=>onTrackInput(e,'edit'));
- $('#eTracks').addEventListener('click',e=>{if(['del','solo','mute','fx','fxr'].includes(e.target.dataset.k)){onTrackInput(e,'edit');return;}const row=e.target.closest('.trow');if(!row||e.target.matches('input,select,button'))return;state.sel=row.dataset.uid;renderTracks();sizeRoll();centerRoll();drawRoll();save();});
+ $('#eTracks').addEventListener('click',e=>{if(['del','solo','mute','fx','fxr','ped'].includes(e.target.dataset.k)){onTrackInput(e,'edit');return;}const row=e.target.closest('.trow');if(!row||e.target.matches('input,select,button'))return;state.sel=row.dataset.uid;renderTracks();sizeRoll();centerRoll();drawRoll();save();});
  $('#trk').addEventListener('change',e=>{state.sel=e.target.value;renderTracks();sizeRoll();centerRoll();drawRoll();save();});
  $('#eAdd').addEventListener('click',()=>{if(state.man.tracks.length>=16){say('트랙은 16개까지 넣을 수 있습니다.',1);return;}pushUndo();const k=$('#eAddSel').value,t={uid:newId(),inst:k,on:true,vol:0,role:rolesFor(k)[0],ev:[]};state.man.tracks.push(t);state.sel=t.uid;renderTracks();sizeRoll();centerRoll();scheduleScore();save();});
  $('#durs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.dur=+b.dataset.d;syncEditUI();save();});
@@ -3188,7 +3237,7 @@ function init(data){
  $('#iDouble').addEventListener('click',()=>{if(IMP.o.fixed)IMP.o.bpm=clamp(Math.round(IMP.o.bpm*2),30,260);else IMP.o.level=clamp((IMP.o.level|0)+1,-2,2);IMP.o.down=0;refreshImport();syncImportUI();});
  $('#impApply').addEventListener('click',()=>{const s=buildImport(),lay=!!(s&&s.rec&&s.rec.some(c=>c.dry)),loose=lay&&!IMP.steady&&!IMP.o.fixed&&IMP.o.chg===false,nt=s?s.tchg.length:0,nk=s?s.kchg.length:0;sendToEditor(s,'받아 적은 악보를 옮겼습니다.'+(lay?' 원곡 소리 층은 ‘녹음 트랙’에 들어 있고 이 브라우저에만 저장됩니다.':'')+(nt||nk?` 곡 중간의 ${[nt?'템포 변화 '+nt+'곳':'',nk?'조바꿈 '+nk+'곳':''].filter(Boolean).join('과 ')}을 ‘곡 중간 변경’에 넣었습니다.`:'')+(loose?' 템포가 흔들리는 연주라 편집기에서는 원곡 소리와 악보가 조금씩 어긋날 수 있습니다.':''));if(lay)persistStems(s).then(()=>{renderRecs();save();});});
  $('#iStemRows').addEventListener('change',e=>{const r=e.target.closest('.srow'),q=r&&IMP.so&&IMP.so[r.dataset.k];if(!q)return;if(e.target.dataset.f==='src')q.on=e.target.value==='orig';else q.vol=clamp(+e.target.value||0,-18,6);renderStems();refreshImport();});
- sep4Probe();$('#impStems').addEventListener('change',stemsGate);$('#impStemsFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';pickStemModel(f);});$('#impStemsUse').addEventListener('change',e=>{STEM4.use=e.target.value==='htd'&&STEM4.htd?'htd':'scn';stemsGate();});try{const q=localStorage.getItem('akbo-stemq');if(['0.25','0.5','0.9'].includes(q))$('#impStemsQ').value=q;}catch(e){}$('#impStemsQ').addEventListener('change',e=>{try{localStorage.setItem('akbo-stemq',e.target.value);}catch(err){}});
+ sep4Probe();$('#impStems').addEventListener('change',stemsGate);$('#impStemsFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';pickStemModel(f);});$('#impStemsUse').addEventListener('change',e=>{STEM4.use=e.target.value==='htd'&&STEM4.htd?'htd':'scn';stemsGate();});try{const q=localStorage.getItem('akbo-stemq');if(['0.25','0.5','0.9'].includes(q))$('#impStemsQ').value=q;}catch(e){}$('#impStemsQ').addEventListener('change',e=>{try{localStorage.setItem('akbo-stemq',e.target.value);}catch(err){}});try{if(localStorage.getItem('akbo-impvox')==='0')$('#impVoxQ').checked=false;}catch(e){}$('#impVoxQ').addEventListener('change',e=>{try{localStorage.setItem('akbo-impvox',e.target.checked?'1':'0');}catch(err){}});
  $('#impStemsAgree').addEventListener('change',e=>{$('#vxAgree').checked=e.target.checked;$('#vxAgree').dispatchEvent(new Event('change'));});
  SAMPLEp.then(s=>{if(!s)$('#omrNote').textContent='사진·PDF 악보 인식은 Claude 앱에서 열었을 때만 쓸 수 있습니다. MusicXML·MIDI는 어디서나 됩니다.';});
  // score + files
